@@ -159,6 +159,7 @@ TEMPLATES = [
                 "game.context_processors.pending_season_reward",
                 "game.context_processors.static_version",
                 "accounts.context_processors.treat_event",
+                "accounts.context_processors.winter_theme",
                 "accounts.context_processors.currency_grants",
             ],
         },

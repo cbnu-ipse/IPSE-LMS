@@ -1,0 +1,67 @@
+/*
+ * 겨울(크리스마스) 테마 — base.html이 겨울 테마 기간(accounts/seasons.py)에만 불러온다. 기간이 지나면 이 파일은 빠지고 예전 기본 초록으로 돌아간다.
+ * 색: 초록 = 크리스마스 초록(성공·정답·주요 버튼이 에메랄드를 쓰므로 초록으로 둔다. 빨강으로 바꾸면 정답과 오답이 같은 색이 된다),
+ *     빨강 = 상단 메뉴 줄무늬·배너·초록→빨강 그라데이션·눈 장식에 쓴다. Judge 화면은 .host-judge가 자기 색(파랑)을 정하므로 그대로다.
+ */
+/* ── 색: Tailwind v4는 색을 --color-* 변수로 쓰므로 변수만 바꾸면 글자·배경·테두리·그라데이션이 한꺼번에 바뀐다 ── */
+:root {
+    --color-emerald-50: #f0fdf4;
+    --color-emerald-100: #dcfce7;
+    --color-emerald-200: #bbf7d0;
+    --color-emerald-300: #86efac;
+    --color-emerald-400: #4ade80;
+    --color-emerald-500: #22c55e;
+    --color-emerald-600: #16a34a;
+    --color-emerald-700: #15803d;
+    --color-emerald-800: #166534;
+    --color-emerald-900: #14532d;
+    /* 보조색(틸) → 크리스마스 빨강: 초록→빨강 그라데이션 머리글이 리본처럼 보인다 */
+    --color-teal-50: #fef2f2;
+    --color-teal-100: #fee2e2;
+    --color-teal-200: #fecaca;
+    --color-teal-400: #f87171;
+    --color-teal-500: #ef4444;
+    --color-teal-600: #dc2626;
+    --color-teal-700: #b91c1c;
+    --wt-red: #dc2626;
+    --wt-green: #16a34a;
+}
+
+/* ── 배경: 눈 덮인 아침 (연한 얼음색 → 크림) + 은은한 눈송이 점 ───────── */
+body.host-community {
+    background:
+        radial-gradient(circle at 90% 4%, rgba(254, 202, 202, .35) 0, rgba(254, 202, 202, 0) 150px),
+        radial-gradient(rgba(14, 116, 144, .07) 1px, transparent 1.5px) 0 0 / 28px 28px,
+        linear-gradient(180deg, #f0f9ff 0%, #fff8f6 48%, #ffffff 100%) !important;
+}
+
+/* ── 상단 메뉴: 빨강·흰색·초록 사탕 줄무늬 ───────────────────────────── */
+nav.sticky {
+    border-bottom: 4px solid transparent !important;
+    border-image: repeating-linear-gradient(135deg, #dc2626 0 10px, #ffffff 10px 20px, #16a34a 20px 30px, #ffffff 30px 40px) 1 !important;
+}
+nav.sticky .fa-leaf { color: var(--wt-green) !important; }
+
+/* ── 배너 (메뉴 아래) ─────────────────────────────────────────── */
+.wt-banner {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    padding: 8px 16px; font-size: .82rem; font-weight: 700; color: #fff; text-align: center;
+    background: linear-gradient(90deg, #14532d, #166534 50%, #14532d);     /* 초록 바탕 + 아래 빨간 줄 (초록→빨강으로 섞으면 가운데 글자 뒤가 탁한 갈색이 된다) */
+    border-bottom: 3px solid #b91c1c;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+}
+nav[data-game-collapsed] ~ .wt-banner, nav[data-game-collapsed] ~ .wt-snow { display: none; }     /* 게임 화면에선 숨김 */
+
+/* ── 눈 내림 (클릭을 방해하지 않고, 움직임 줄이기 설정이면 꺼진다) ──────── */
+.wt-snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.wt-snow i {
+    position: absolute; top: -24px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+    background: #fff; opacity: .85; box-shadow: 0 0 4px rgba(14, 116, 144, .35);
+    animation: wt-fall var(--d) linear var(--w) infinite;
+}
+@keyframes wt-fall {
+    0% { transform: translate3d(0, -24px, 0); }
+    50% { transform: translate3d(var(--sway), 50vh, 0); }
+    100% { transform: translate3d(0, 105vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .wt-snow { display: none; } }
