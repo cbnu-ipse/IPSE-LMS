@@ -179,9 +179,9 @@
             </div>
 
             {% if not documents and not subfolders and current_folder %}
-                <p class="text-sm text-slate-400 text-center py-10">이 폴더에는 아직 자료가 없습니다.</p>
+                <p class="text-sm text-slate-400 text-center pt-10 pb-2">이 폴더에는 아직 자료가 없습니다.</p>{% include 'includes/snowman.html' with size='mini' kids=snowman_crew|slice:":2" %}
             {% elif not documents and not subfolders %}
-                <p class="text-sm text-slate-400 text-center py-10">아직 올린 자료가 없습니다.</p>
+                <p class="text-sm text-slate-400 text-center pt-10 pb-2">아직 올린 자료가 없습니다.</p>{% include 'includes/snowman.html' with size='mini' kids=snowman_crew|slice:":2" %}
             {% endif %}
         </main>
     </div>

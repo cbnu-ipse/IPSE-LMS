@@ -206,6 +206,7 @@
     {% else %}
     <h3 class="text-base font-bold text-slate-700">작성된 게시글이 없습니다.</h3>
     <p class="text-xs text-slate-400 mt-1">가장 먼저 첫 게시글을 작성해 보세요!</p>
+    {% include 'includes/snowman.html' with size='mini' kids=snowman_crew|slice:":2" %}
     {% endif %}
 </div>
 {% endif %}

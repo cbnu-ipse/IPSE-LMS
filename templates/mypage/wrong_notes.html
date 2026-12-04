@@ -75,6 +75,7 @@
         {% empty %}
         <div class="bg-slate-50 border border-dashed border-slate-200 rounded-2xl py-16 text-center text-sm text-slate-400">
             {% if total %}이 과목에는 오답노트 문제가 없어요.{% else %}아직 오답노트에 담긴 문제가 없어요. 모의고사나 자료 퀴즈에서 틀리거나 "모르겠음"을 누른 문제가 여기에 모여요.{% endif %}
+            {% include 'includes/snowman.html' with size='mini' kids=snowman_crew|slice:":2" %}
         </div>
         {% endfor %}
     </div>
