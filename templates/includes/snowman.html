@@ -1,21 +1,9 @@
 {% comment %}
-겨울 테마: 부원들이 눈사람을 만드는 장면 (겨울 테마 기간에만 나온다. 스타일·애니메이션은 static/css/winter.css의 .wt-snowman).
-사용: {% include 'includes/snowman.html' with size='strip' kids=snowman_crew %}  (size: strip=푸터 위 넓은 장면, mini=빈 화면 안내용 작은 장면)
-부원 이름은 닉네임만 쓴다 (accounts/snowman.py). 닉네임은 자동으로 이스케이프된다.
+Winter theme: pixelated club members building a snowman and having a snowball fight.
+Rendered only during the winter period (accounts/seasons.py) inside empty-state containers.
+Usage: {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
 {% endcomment %}{% if winter_theme_active and kids %}
-<div class="wt-snowman wt-snowman-{{ size|default:'strip' }}" role="img" aria-label="동아리 부원들이 눈사람을 만들고 있어요">
-    <div class="wt-sm-hill"></div>
-    <div class="wt-sm-man">
-        <b class="wt-sm-b1"></b><b class="wt-sm-b2"></b><b class="wt-sm-b3"></b>
-        <i class="wt-sm-hat"></i><i class="wt-sm-nose"></i><i class="wt-sm-scarf"></i>
-    </div>
-    {% for kid in kids %}
-    <div class="wt-kid wt-kid-{{ forloop.counter }}">
-        <span class="wt-kid-face">{% if kid.photo %}<img src="{{ kid.photo }}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('😊'))">{% else %}😊{% endif %}</span>
-        <span class="wt-kid-body"></span>
-        {% if kid.name %}<em class="wt-kid-name">{{ kid.name }}</em>{% endif %}
-    </div>
-    {% endfor %}
-    <span class="wt-sm-spark wt-sm-spark-1">✨</span><span class="wt-sm-spark wt-sm-spark-2">❄️</span>
+<div class="wt-snowman wt-snowman-{{ size|default:'mini' }} wt-pixel-stage" data-wt-scene="empty" role="img" aria-label="동아리 부원들이 눈사람을 만들고 눈싸움을 하고 있어요">
+    <canvas class="wt-pixel-canvas" aria-hidden="true"></canvas>
 </div>
 {% endif %}

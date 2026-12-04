@@ -48,7 +48,10 @@
             <p class="text-xs text-slate-400 mt-1">{{ activity.upload_time|date:"Y.m.d" }}</p>
         </a>
         {% empty %}
-        <div class="col-span-3 py-16 text-center text-slate-400 font-medium">등록된 동아리 활동이 없습니다.</div>
+        <div class="col-span-3 py-16 text-center text-slate-400 font-medium">
+            <p>등록된 동아리 활동이 없습니다.</p>
+            {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
+        </div>
         {% endfor %}
     </div>
 {% else %}
@@ -139,6 +142,7 @@
             <i class="fa-solid fa-folder-open text-slate-400 text-lg"></i>
         </div>
         <h3 class="text-base font-bold text-slate-700">등록된 공지사항이 없습니다.</h3>
+        {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
     </div>
     {% endif %}
 {% endif %}

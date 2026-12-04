@@ -43,7 +43,7 @@ class WinterThemePageTests(TestCase):
         self.assertIn('class="wt-banner"', html)
         self.assertIn("크리스마스까지 D-15", html)
         self.assertIn('class="wt-snow"', html)
-        self.assertIn('name="theme-color" content="#15803d"', html)
+        self.assertIn('name="theme-color" content="#175436"', html)
 
     def test_after_winter_everything_is_gone_and_the_original_green_returns(self):
         html = self.page(at(2027, 1, 3, 0, 1))
@@ -69,5 +69,5 @@ class WinterStylesheetTests(SimpleTestCase):
 
     def test_green_stays_green_so_correct_and_wrong_answers_stay_distinguishable(self):
         css = self.css()
-        self.assertIn("--color-emerald-600: #16a34a", css)                     # 에메랄드(정답·성공·주요 버튼)는 초록 계열
-        self.assertIn("--color-teal-600: #dc2626", css)                        # 빨강은 보조색(그라데이션 끝)으로
+        self.assertIn("--color-emerald-600: #1e6b45", css)                     # Cozy pine green keeps success/correct distinct from wrong red
+        self.assertIn("--color-teal-600: #991b35", css)                        # Warm burgundy secondary accent

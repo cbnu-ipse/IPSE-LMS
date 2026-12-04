@@ -10,7 +10,7 @@ from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
 from . import snowman
-from .models import Student
+from .models import Attendance, Student
 from .seasons import KST
 
 User = get_user_model()
@@ -88,6 +88,17 @@ class CrewTests(TestCase):
         names = [k["name"] for k in snowman.crew(True)]
         self.assertEqual(len(names), len(set(names)))
 
+    def test_members_are_ordered_by_attendance_rank_then_recent_login(self):
+        from datetime import date
+        u_low = member("20230050", "적은출석", days_ago=0)
+        u_mid = member("20230051", "중간출석", days_ago=3)
+        u_top = member("20230052", "출석왕", days_ago=2)
+        Attendance.objects.create(user=u_mid, date=date(2026, 12, 1))
+        Attendance.objects.create(user=u_top, date=date(2026, 12, 1))
+        Attendance.objects.create(user=u_top, date=date(2026, 12, 2))
+        names = [k["name"] for k in snowman.crew(True, count=3)]
+        self.assertEqual(names, ["출석왕", "중간출석", "적은출석"])
+
 
 class SnowmanPageTests(TestCase):
     def setUp(self):
@@ -102,42 +113,55 @@ class SnowmanPageTests(TestCase):
         with patch("accounts.seasons.timezone.now", return_value=now):
             return self.client.get(url).content.decode()
 
-    def test_logged_out_page_has_the_scene_but_no_member_names(self):
+    def test_footer_does_not_contain_snowman_strip(self):
         html = self.page()
-        self.assertIn('class="wt-snowman wt-snowman-strip"', html)
-        self.assertNotIn("wt-kid-name", html)
-        self.assertNotIn("지민", html)
+        footer = html[html.index("<footer"):html.index("</footer>")]
+        self.assertNotIn("wt-snowman", footer)
+        self.assertNotIn("wt-pixel-canvas", footer)
 
-    def test_logged_in_page_shows_member_nicknames_escaped(self):
+    def test_logged_out_page_loads_pixel_engine_without_member_names(self):
+        html = self.page()
+        self.assertIn("js/winter-pixel.js", html)
+        self.assertIn('id="wt-crew-data"', html)
+        crew_json = html[html.index('id="wt-crew-data"'):html.index("</script>", html.index('id="wt-crew-data"'))]
+        self.assertNotIn("지민", crew_json)
+        self.assertNotRegex(html, r"2023004\d")
+
+    def test_logged_in_page_shows_escaped_member_nicknames_in_crew_data(self):
+        import json
         html = self.page("/community/home/", login=True)
-        self.assertIn("wt-kid-name", html)
-        self.assertIn("지민", html)
-        self.assertIn("&lt;b&gt;하늘&lt;/b&gt;", html)                 # 닉네임의 HTML은 자동으로 이스케이프된다
+        start = html.index('>', html.index('id="wt-crew-data"')) + 1
+        end = html.index("</script>", start)
+        raw_json = html[start:end]
+        crew_data = json.loads(raw_json)
+        names = [item["name"] for item in crew_data if item["name"]]
+        self.assertEqual(sorted(names), ["<b>하늘</b>", "지민"])
+        self.assertIn(r"\u003Cb\u003E", raw_json)
         self.assertNotIn("<b>하늘</b>", html)
-        self.assertNotRegex(html, r"2023004\d")                         # 학번은 어디에도 나오지 않는다
+        self.assertNotRegex(html, r"2023004\d")
 
-    def test_empty_states_get_a_smaller_scene(self):
-        self.assertIn("wt-snowman-mini", self.page("/community/home/", login=True))
+    def test_empty_states_get_a_pixel_scene(self):
+        html = self.page("/community/home/", login=True)
+        self.assertIn("wt-snowman-mini", html)
+        self.assertIn("wt-pixel-canvas", html)
 
     def test_nothing_appears_outside_the_winter_period(self):
         html = self.page(now=datetime(2027, 1, 3, 0, 1, tzinfo=KST), login=True)
         self.assertNotIn("wt-snowman", html)
-        self.assertNotIn("wt-kid", html)
+        self.assertNotIn("wt-crew-data", html)
+        self.assertNotIn("winter-pixel.js", html)
 
 
 class SnowmanStyleTests(SimpleTestCase):
     def css(self):
         return (Path(settings.BASE_DIR) / "static" / "css" / "winter.css").read_text(encoding="utf-8")
 
-    def test_the_scene_never_blocks_clicks_and_stops_moving_for_reduced_motion(self):
+    def test_pixel_stages_never_block_clicks_and_use_pixelated_rendering(self):
         css = self.css()
         self.assertRegex(css, r"\.wt-snowman \{[^}]*pointer-events: none")
+        self.assertRegex(css, r"\.wt-pixel-gutter \{[^}]*pointer-events: none")
+        self.assertRegex(css, r"\.wt-pixel-bottom \{[^}]*pointer-events: none")
+        self.assertIn("image-rendering: pixelated", css)
+        self.assertIn("border-top: 3px solid #ffffff", css)
         block = css[css.index("prefers-reduced-motion: reduce) {"):]
-        self.assertIn(".wt-snowman *, .wt-snowman { animation: none !important; }", block)
-
-    def test_it_only_animates_cheap_properties(self):
-        css = self.css()
-        keyframes = re.findall(r"@keyframes wt-(?:b1|b2|b3|pop|work|spark) \{(.*?)\n(?=@keyframes|\.|/\*|$)", css, re.S)
-        self.assertTrue(keyframes)
-        for body in keyframes:
-            self.assertNotRegex(body, r"\b(?:width|height|top|left|margin)\s*:")
+        self.assertIn("animation: none !important", block)

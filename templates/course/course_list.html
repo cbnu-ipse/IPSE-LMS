@@ -103,6 +103,7 @@
                 <div class="col-span-full py-20 text-center">
                     <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-4"></i>
                     <p class="text-slate-500 font-bold">조건에 맞는 강의가 없습니다.</p>
+                    {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
                 </div>
                 {% endfor %}
             </div>

@@ -244,7 +244,10 @@
                                 </li>
                                 {% endfor %}
                             {% else %}
-                                <li class="text-center py-8 text-slate-400 text-sm font-medium">등록된 소식이 없습니다.</li>
+                                <li class="text-center py-8 text-slate-400 text-sm font-medium">
+                                    <p>등록된 소식이 없습니다.</p>
+                                    {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
+                                </li>
                             {% endif %}
                         </ul>
                 </div>
@@ -330,7 +333,10 @@
                             </div>
                         </div>
                         {% empty %}
-                        <div class="rounded-md border border-slate-200 bg-slate-50 px-4 py-10 text-center text-slate-400 text-sm">아직 활동 내역이 없습니다. 학습을 시작해 보세요!</div>
+                        <div class="rounded-md border border-slate-200 bg-slate-50 px-4 py-10 text-center text-slate-400 text-sm">
+                            <p>아직 활동 내역이 없습니다. 학습을 시작해 보세요!</p>
+                            {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
+                        </div>
                         {% endfor %}
                     </div>
                 </div>
