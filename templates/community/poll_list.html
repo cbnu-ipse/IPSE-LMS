@@ -84,6 +84,7 @@
                 {% else %}
                 <div class="bg-slate-50 rounded-2xl border border-slate-200 px-6 py-8 text-center text-slate-400 text-sm">
                     진행 중인 투표 또는 설문이 없습니다.
+                    {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
                 </div>
                 {% endif %}
             </div>

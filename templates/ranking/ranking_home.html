@@ -81,7 +81,10 @@
                 </div>
                 <div class="h-2.5 rounded-full max-w-[740px] mx-auto" style="background:linear-gradient(to bottom,#f1f5f9,#e2e8f0)"></div>
                 {% else %}
-                <div class="py-10 text-center text-slate-400">표시할 랭킹 데이터가 없습니다.</div>
+                <div class="py-10 text-center text-slate-400">
+                    <p>표시할 랭킹 데이터가 없습니다.</p>
+                    {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
+                </div>
                 {% endif %}
             </div>
             <!-- ══════════ /올림픽 포디움 ══════════ -->

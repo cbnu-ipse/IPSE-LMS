@@ -145,7 +145,8 @@
                     {% empty %}
                     <tr>
                         <td colspan="4" class="px-6 py-10 text-center text-slate-500 font-medium">
-                            조건에 맞는 문제가 없습니다.
+                            <p>조건에 맞는 문제가 없습니다.</p>
+                            {% include 'includes/snowman.html' with size='mini' kids=snowman_crew %}
                         </td>
                     </tr>
                     {% endfor %}

@@ -37,7 +37,7 @@
     <link rel="alternate icon" type="image/png" href="{% static 'img/IPSE-LOGO.png' %}">
     <link rel="apple-touch-icon" href="{% static 'img/icons/apple-touch-icon.png' %}">
     <link rel="manifest" href="{% url 'manifest_json' %}">
-    <meta name="theme-color" content="{% if site_section == 'judge' %}#0284c7{% elif winter_theme_active %}#15803d{% else %}#059669{% endif %}">
+    <meta name="theme-color" content="{% if site_section == 'judge' %}#0284c7{% elif winter_theme_active %}#175436{% else %}#059669{% endif %}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -504,8 +504,8 @@
 
     </nav>
     {% if winter_theme_active %}
-    <!-- 겨울(크리스마스) 배너 + 눈 내림 (기간은 accounts/seasons.py, 스타일은 static/css/winter.css) -->
-    <div class="wt-banner"><span>{{ winter_banner_text }}</span></div>
+    <!-- Cozy Winter (Christmas) banner + pixelated snowfall (accounts/seasons.py, static/css/winter.css) -->
+    <div class="wt-banner"><span class="wt-banner-dot" aria-hidden="true">❄</span><span>{{ winter_banner_text }}</span><span class="wt-banner-dot" aria-hidden="true">❄</span></div>
     <div class="wt-snow" aria-hidden="true"><i style="--x:0.8%;--s:5px;--d:17s;--w:-1s;--sway:-40px"></i><i style="--x:6.0%;--s:4px;--d:15s;--w:-18s;--sway:-40px"></i><i style="--x:10.1%;--s:5px;--d:11s;--w:-2s;--sway:40px"></i><i style="--x:12.7%;--s:5px;--d:11s;--w:-17s;--sway:40px"></i><i style="--x:15.7%;--s:9px;--d:11s;--w:-7s;--sway:-40px"></i><i style="--x:20.9%;--s:7px;--d:11s;--w:-7s;--sway:-40px"></i><i style="--x:24.8%;--s:5px;--d:15s;--w:-13s;--sway:-25px"></i><i style="--x:28.7%;--s:9px;--d:15s;--w:-17s;--sway:-25px"></i><i style="--x:31.5%;--s:9px;--d:13s;--w:-11s;--sway:-40px"></i><i style="--x:36.5%;--s:4px;--d:20s;--w:-1s;--sway:-25px"></i><i style="--x:40.2%;--s:9px;--d:17s;--w:-10s;--sway:40px"></i><i style="--x:44.4%;--s:7px;--d:15s;--w:-9s;--sway:-25px"></i><i style="--x:48.8%;--s:5px;--d:11s;--w:-18s;--sway:25px"></i><i style="--x:52.0%;--s:6px;--d:17s;--w:-9s;--sway:-40px"></i><i style="--x:54.9%;--s:7px;--d:13s;--w:-10s;--sway:-25px"></i><i style="--x:60.8%;--s:7px;--d:11s;--w:-2s;--sway:25px"></i><i style="--x:63.3%;--s:6px;--d:20s;--w:-15s;--sway:40px"></i><i style="--x:66.5%;--s:4px;--d:15s;--w:-15s;--sway:-40px"></i><i style="--x:70.4%;--s:6px;--d:20s;--w:-14s;--sway:25px"></i><i style="--x:75.9%;--s:6px;--d:11s;--w:-14s;--sway:25px"></i><i style="--x:78.4%;--s:4px;--d:17s;--w:-1s;--sway:-25px"></i><i style="--x:83.8%;--s:5px;--d:13s;--w:-12s;--sway:40px"></i><i style="--x:88.1%;--s:7px;--d:11s;--w:-5s;--sway:40px"></i><i style="--x:90.7%;--s:6px;--d:13s;--w:-13s;--sway:25px"></i><i style="--x:95.4%;--s:6px;--d:17s;--w:-7s;--sway:-25px"></i><i style="--x:97.7%;--s:5px;--d:13s;--w:-7s;--sway:-40px"></i></div>
     {% endif %}
     {% if treat_event_active %}
@@ -525,7 +525,6 @@
 
     {% if not is_embedded %}
     <footer class="bg-white border-t border-slate-200 pt-8 pb-24 md:pb-8 text-center text-slate-500 text-xs flex flex-col items-center gap-4">
-        {% include 'includes/snowman.html' with size='strip' kids=snowman_crew %}
         <!-- 소셜 링크 바 (4개) -->
         <div class="flex items-center gap-6">
             <a href="https://cafe.naver.com/cbnuipse" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 text-slate-400 hover:text-[#03C75A] transition font-semibold" title="네이버 카페">
@@ -1553,6 +1552,10 @@ document.getElementById('grant-received-ok').addEventListener('click', function 
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 })();
 </script>
+{% if winter_theme_active and not is_embedded %}
+{{ snowman_crew|json_script:"wt-crew-data" }}
+<script src="{% static 'js/winter-pixel.js' %}?v={{ static_version }}" defer></script>
+{% endif %}
 </body>
 
 </html>
