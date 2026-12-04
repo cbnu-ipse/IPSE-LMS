@@ -16,5 +16,8 @@ def treat_event(request):
 def winter_theme(request):
     """겨울(크리스마스) 테마 기간 여부와 배너 문구 (base.html이 winter.css·배너·눈 내림을 켜고 끄는 데 쓴다). 기간은 accounts/seasons.py."""
     from .seasons import winter_active, winter_banner
+    from .snowman import crew
     active = winter_active()
-    return {"winter_theme_active": active, "winter_banner_text": winter_banner() if active else ""}
+    user = getattr(request, "user", None)
+    return {"winter_theme_active": active, "winter_banner_text": winter_banner() if active else "",
+            "snowman_crew": crew(bool(user and user.is_authenticated)) if active else []}

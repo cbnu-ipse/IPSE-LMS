@@ -65,3 +65,74 @@ nav[data-game-collapsed] ~ .wt-banner, nav[data-game-collapsed] ~ .wt-snow { dis
     100% { transform: translate3d(0, 105vh, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .wt-snow { display: none; } }
+
+/* ── 부원들이 눈사람을 만드는 장면 (templates/includes/snowman.html) ─────────────────────────────
+   12초 반복: 눈덩이 세 개가 차례로 커지고 → 모자·코·목도리가 붙고 → 부원들이 폴짝 뛰며 하이파이브 → 사라졌다가 다시 시작.
+   움직임은 transform·opacity만 쓰고, 움직임 줄이기 설정이면 다 만든 눈사람이 가만히 서 있다. */
+.wt-snowman {
+    position: relative; width: 100%; max-width: 560px; height: 150px; margin: 0 auto; overflow: hidden; user-select: none; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);          /* 좌우 끝을 흐려 사각형 경계가 보이지 않게 */
+            mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.wt-snowman-mini { height: 138px; max-width: 360px; margin-top: 6px; }
+.wt-sm-hill {
+    position: absolute; left: -10%; right: -10%; bottom: -26px; height: 62px; border-radius: 50% 50% 0 0;
+    background: radial-gradient(ellipse at 50% 0, #ffffff 0, #e2e8f0 85%); box-shadow: 0 -3px 10px rgba(100, 116, 139, .3);
+}
+.wt-sm-man { position: absolute; left: 50%; bottom: 30px; width: 0; }
+.wt-sm-man b, .wt-sm-man i { position: absolute; display: block; left: 0; transform-origin: 50% 100%; }
+.wt-sm-man b { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0); box-shadow: inset -3px -4px 6px rgba(148, 163, 184, .35); }
+.wt-sm-b1 { width: 46px; height: 46px; bottom: 0; margin-left: -23px; animation: wt-b1 12s ease-out infinite; }
+.wt-sm-b2 { width: 34px; height: 34px; bottom: 38px; margin-left: -17px; animation: wt-b2 12s ease-out infinite; }
+.wt-sm-b3 { width: 25px; height: 25px; bottom: 66px; margin-left: -12.5px; animation: wt-b3 12s ease-out infinite; }
+.wt-sm-hat { bottom: 88px; margin-left: -11px; width: 22px; height: 13px; background: #b91c1c; border-radius: 3px 3px 0 0; box-shadow: 0 5px 0 -1px #7f1d1d; animation: wt-pop 12s ease-out infinite; }
+.wt-sm-nose { bottom: 75px; margin-left: -2px; width: 11px; height: 4px; background: #f97316; border-radius: 0 4px 4px 0; animation: wt-pop 12s ease-out infinite; }
+.wt-sm-scarf { bottom: 64px; margin-left: -14px; width: 28px; height: 5px; background: #16a34a; border-radius: 3px; animation: wt-pop 12s ease-out infinite; }
+@keyframes wt-b1 { 0%, 6% { transform: scale(0); opacity: 0; } 20%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes wt-b2 { 0%, 26% { transform: scale(0); opacity: 0; } 40%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes wt-b3 { 0%, 46% { transform: scale(0); opacity: 0; } 60%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes wt-pop { 0%, 64% { transform: scale(0); opacity: 0; } 72%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+
+/* 부원: 동그란 얼굴(프로필 사진) + 작은 몸. 눈사람 쪽으로 다가가 눈을 굴리듯 들썩이다가, 완성되면 폴짝 뛴다 */
+.wt-kid { position: absolute; bottom: 20px; width: 46px; display: flex; flex-direction: column; align-items: center; animation: wt-work 12s ease-in-out infinite; }
+.wt-kid-face {
+    display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; z-index: 1;
+    background: #fef3c7; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(15, 23, 42, .25); font-size: 17px; line-height: 1;
+}
+.wt-kid-face img { width: 100%; height: 100%; object-fit: cover; }
+.wt-kid-body { width: 20px; height: 17px; margin-top: -4px; border-radius: 9px 9px 4px 4px; background: var(--kid, #dc2626); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12); }
+.wt-kid-name {
+    margin-top: 2px; max-width: 64px; padding: 0 5px; border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 3px rgba(15, 23, 42, .18);
+    font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wt-kid-1 { left: calc(50% - 92px); --kid: #dc2626; --from: -60px; }
+.wt-kid-2 { left: calc(50% + 46px); --kid: #16a34a; --from: 60px; animation-delay: -.5s; }
+.wt-kid-3 { left: calc(50% - 168px); --kid: #2563eb; --from: -70px; animation-delay: -1s; }
+.wt-kid-4 { left: calc(50% + 122px); --kid: #f59e0b; --from: 70px; animation-delay: -1.5s; }
+@keyframes wt-work {
+    0% { transform: translateX(var(--from)) translateY(0); opacity: 0; }
+    6% { transform: translateX(var(--from)) translateY(0); opacity: 1; }
+    16% { transform: translateX(0) translateY(0); }
+    22%, 34%, 46%, 58% { transform: translateX(0) translateY(-3px); }
+    28%, 40%, 52%, 64% { transform: translateX(0) translateY(0); }
+    74% { transform: translateX(0) translateY(-16px); }
+    78% { transform: translateX(0) translateY(0); }
+    82% { transform: translateX(0) translateY(-16px); }
+    86%, 92% { transform: translateX(0) translateY(0); opacity: 1; }
+    98%, 100% { transform: translateX(0) translateY(0); opacity: 0; }
+}
+.wt-sm-spark { position: absolute; font-size: 12px; opacity: 0; animation: wt-spark 12s ease-out infinite; }
+.wt-sm-spark-1 { left: calc(50% + 22px); bottom: 92px; }
+.wt-sm-spark-2 { left: calc(50% - 34px); bottom: 84px; animation-delay: .4s; }
+@keyframes wt-spark { 0%, 72% { opacity: 0; transform: translateY(6px) scale(.5); } 78% { opacity: 1; transform: translateY(-4px) scale(1.1); } 90%, 100% { opacity: 0; transform: translateY(-14px) scale(1); } }
+
+/* 좁은 화면: 가까운 두 명만, 작은 장면은 한 명 더 줄인다 */
+@media (max-width: 480px) { .wt-kid-3, .wt-kid-4 { display: none; } }
+.wt-snowman-mini .wt-kid-3, .wt-snowman-mini .wt-kid-4 { display: none; }
+.wt-snowman-mini { transform-origin: 50% 100%; }
+nav[data-game-collapsed] ~ footer .wt-snowman { display: none; }                           /* 게임 화면에선 숨김 */
+@media (prefers-reduced-motion: reduce) {                                                    /* 움직임 줄이기: 다 만든 눈사람과 부원이 가만히 서 있는다 */
+    .wt-snowman *, .wt-snowman { animation: none !important; }
+    .wt-sm-b1, .wt-sm-b2, .wt-sm-b3, .wt-sm-hat, .wt-sm-nose, .wt-sm-scarf, .wt-kid { opacity: 1; transform: none; }
+    .wt-sm-spark { display: none; }
+}

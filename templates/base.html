@@ -525,6 +525,7 @@
 
     {% if not is_embedded %}
     <footer class="bg-white border-t border-slate-200 pt-8 pb-24 md:pb-8 text-center text-slate-500 text-xs flex flex-col items-center gap-4">
+        {% include 'includes/snowman.html' with size='strip' kids=snowman_crew %}
         <!-- 소셜 링크 바 (4개) -->
         <div class="flex items-center gap-6">
             <a href="https://cafe.naver.com/cbnuipse" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 text-slate-400 hover:text-[#03C75A] transition font-semibold" title="네이버 카페">
