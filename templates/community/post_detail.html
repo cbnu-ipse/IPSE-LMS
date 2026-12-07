@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load safe_output %}
+{% load safe_output static %}
 {% block title %}{{ post.title }} | IPSE LMS{% endblock %}
 
 {% block og_title %}{{ post.title }}{% endblock %}
@@ -84,7 +84,7 @@
             </div>
 
             <!-- Toast UI Viewer / HTML 본문 영역 -->
-            <div id="content-viewer" class="prose max-w-none text-slate-700 py-4 leading-relaxed">
+            <div id="content-viewer" class="prose max-w-none text-slate-700 py-4 leading-relaxed{% if post.category != 'academic' %} cv-loading{% endif %}">
                 {% if post.category == 'academic' %}
                     {{ post.content|sanitize_html }}
                 {% endif %}
@@ -506,6 +506,8 @@
     </div>
 </div>
 
+<link rel="stylesheet" href="{% static 'css/progressive-images.css' %}?v={{ static_version }}">
+<script src="{% static 'js/progressive-images.js' %}?v={{ static_version }}"></script>
 <!-- Toast UI Viewer CDN 리소스 로드 -->
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.css" />
 <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
@@ -701,7 +703,9 @@
                 viewer: true,
                 initialValue: bodyContent
             });
+            document.getElementById('content-viewer').classList.remove('cv-loading');      // 본문이 그려졌으니 자리 표시를 걷는다
         }
+        if (window.progressiveImages) window.progressiveImages.watch(document.getElementById('content-viewer'));      // 사진: 저화질 → 선명하게
 
         // 뷰어 렌더링 완료 후 평문 URL을 하이퍼링크로 자동 변환 및 OG 미리보기 로드, 설문/첨부파일 중간 삽입 처리
         setTimeout(() => {
