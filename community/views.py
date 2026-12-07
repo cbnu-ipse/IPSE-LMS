@@ -10,7 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.files.storage import FileSystemStorage
-from django.http import JsonResponse, HttpResponse
+from django.http import FileResponse, Http404, JsonResponse, HttpResponse
 from django.contrib import messages
 from django.utils import timezone
 from django.core import signing
@@ -488,10 +488,25 @@ def upload_editor_image(request):
         # 서버의 media/editor_images/ 폴더에 사진 저장
         filename = fs.save(f'editor_images/{image.name}', image)
         image_url = fs.url(filename)
+        from . import images as post_images
+        post_images.warm(filename)          # 작은 버전을 미리 만들어 첫 방문도 빠르게 (실패해도 업로드는 성공)
         
         # 저장된 주소를 에디터(프론트엔드)로 반환
         return JsonResponse({'url': image_url})
     return JsonResponse({'error': '업로드 실패'}, status=400)
+
+
+def resized_image(request, width, name):
+    """게시글 사진의 작은 버전 (저화질 미리보기 320px / 화면용 1600px). 원본은 그대로 두고 처음 요청할 때 만들어 캐시한다 (community/images.py)."""
+    from . import images as post_images
+
+    result = post_images.make_variant(name, width)
+    if result is None:
+        raise Http404("사진을 찾을 수 없습니다.")
+    path, mime = result
+    response = FileResponse(open(path, "rb"), content_type=mime)
+    response["Cache-Control"] = "public, max-age=2592000"            # 같은 주소는 내용이 바뀌지 않는다 (원본이 바뀌면 캐시 이름도 바뀐다)
+    return response
 
 
 @login_required
