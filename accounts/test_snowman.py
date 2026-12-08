@@ -88,16 +88,37 @@ class CrewTests(TestCase):
         names = [k["name"] for k in snowman.crew(True)]
         self.assertEqual(len(names), len(set(names)))
 
-    def test_members_are_ordered_by_attendance_rank_then_recent_login(self):
+    def test_the_most_recently_active_members_come_first(self):
+        member("20230050", "어제", days_ago=1)
+        member("20230051", "오늘", days_ago=0)
+        member("20230052", "3일전", days_ago=3)
+        member("20230053", "열흘전", days_ago=10)
+        self.assertEqual([k["name"] for k in snowman.crew(True, count=4)], ["오늘", "어제", "3일전", "열흘전"])
+
+    def test_attendance_count_does_not_beat_recency(self):
+        """출석을 많이 한 부원이 최근 접속한 부원보다 앞에 오던 문제."""
         from datetime import date
-        u_low = member("20230050", "적은출석", days_ago=0)
-        u_mid = member("20230051", "중간출석", days_ago=3)
-        u_top = member("20230052", "출석왕", days_ago=2)
-        Attendance.objects.create(user=u_mid, date=date(2026, 12, 1))
-        Attendance.objects.create(user=u_top, date=date(2026, 12, 1))
-        Attendance.objects.create(user=u_top, date=date(2026, 12, 2))
-        names = [k["name"] for k in snowman.crew(True, count=3)]
-        self.assertEqual(names, ["출석왕", "중간출석", "적은출석"])
+        veteran = member("20230060", "출석왕", days_ago=30)
+        for day in range(1, 20):
+            Attendance.objects.create(user=veteran, date=date(2026, 11, day))
+        Attendance.objects.filter(user=veteran).update(created_at=timezone.now() - timedelta(days=20))
+        member("20230061", "방금접속", days_ago=0)
+        self.assertEqual([k["name"] for k in snowman.crew(True, count=2)], ["방금접속", "출석왕"])
+
+    def test_a_recent_attendance_check_counts_even_when_the_login_is_old(self):
+        """세션이 유지돼 오래 로그인하지 않았어도 오늘 출석했다면 최근에 접속한 부원이다."""
+        from datetime import date
+        stale = member("20230070", "세션유지", days_ago=40)
+        member("20230071", "로그인함", days_ago=2)
+        Attendance.objects.create(user=stale, date=date(2026, 12, 8))
+        self.assertEqual([k["name"] for k in snowman.crew(True, count=2)], ["세션유지", "로그인함"])
+
+    def test_a_member_who_only_checked_in_long_ago_is_not_active(self):
+        from datetime import date
+        old = member("20230080", "오래전출석", days_ago=100)
+        Attendance.objects.create(user=old, date=date(2026, 8, 1))
+        Attendance.objects.filter(user=old).update(created_at=timezone.now() - timedelta(days=90))
+        self.assertEqual(snowman._load_pool(), [])
 
 
 class SnowmanPageTests(TestCase):
