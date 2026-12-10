@@ -68,6 +68,14 @@
                 <li><a href="{% url 'community_home' %}?board=feedback" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if cur_url == 'community_home' and cur_board == 'feedback' %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-regular fa-clipboard w-4 text-slate-400"></i>피드백 게시판</a></li>
                 <li><a href="{% url 'guestbook' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if cur_url == 'guestbook' %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-solid fa-feather-pointed w-4 text-emerald-400"></i>방명록<span class="ml-auto text-[10px] font-bold text-amber-500 flex items-center gap-0.5"><i class="fa-solid fa-leaf text-amber-400"></i>+1</span></a></li>
             </ul>
+            {% if user.is_president or user.is_vice_president or user.is_executive %}
+            <div class="px-4 py-2 border-b border-slate-100 border-t border-t-slate-100">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">임원진 전용</p>
+            </div>
+            <ul class="divide-y divide-slate-50">
+                <li><a href="{% url 'officer_list' %}" id="officer-menu-pc" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if request.resolver_match.url_name|slice:':7' == 'officer' %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-solid fa-lock w-4 text-slate-400"></i>인수인계</a></li>
+            </ul>
+            {% endif %}
             {% endwith %}
         </div>
 
@@ -193,6 +201,13 @@
                         </ul>
                     </div>
 
+                    {% if user.is_president or user.is_vice_president or user.is_executive %}
+                    <div class="border-t border-slate-100"></div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 mb-1.5">임원진 전용</p>
+                        <ul class="space-y-0.5"><li><a href="{% url 'officer_list' %}" id="officer-menu-mobile" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-50"><span class="flex items-center gap-2"><i class="fa-solid fa-lock text-slate-400 w-4"></i>인수인계</span></a></li></ul>
+                    </div>
+                    {% endif %}
                     <div class="border-t border-slate-100"></div>
 
                     <!-- 카테고리 3: 외부 링크 -->

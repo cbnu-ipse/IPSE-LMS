@@ -1,0 +1,47 @@
+{% extends 'community/community_base.html' %}
+{% block title %}임원진 인수인계 | IPSE LMS{% endblock title %}
+{% block banner_icon %}fa-lock{% endblock %}
+{% block banner_badge_icon %}fa-lock{% endblock %}
+{% block banner_badge_text %}임원진 전용{% endblock %}
+{% block banner_title %}임원진 인수인계{% endblock %}
+{% block banner_description %}회장·부회장·임원진만 볼 수 있는 인수인계 게시판입니다. 일반 게시판·검색·알림에는 나타나지 않아요.{% endblock %}
+
+{% block community_content %}
+<div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5 gap-3 flex-wrap">
+    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-lock text-slate-400"></i>임원진 인수인계</h2>
+    <a href="{% url 'officer_create' %}" id="officer-new" class="text-xs font-bold px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition"><i class="fa-solid fa-pen mr-1.5"></i>글쓰기</a>
+</div>
+
+<form method="get" class="flex gap-2 mb-4 flex-wrap">
+    <select name="term" onchange="this.form.submit()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white" aria-label="기수">
+        <option value="">전체 기수</option>
+        {% for t in terms %}<option value="{{ t }}" {% if t == current_term %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+    <input type="text" name="q" value="{{ query }}" placeholder="제목 또는 내용 검색" class="flex-1 min-w-[10rem] border border-slate-200 rounded-xl px-3 py-2 text-sm">
+    <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 rounded-xl transition">검색</button>
+</form>
+
+<div id="officer-posts" class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-50">
+    {% for post in page %}
+    <a href="{% url 'officer_detail' post.pk %}" class="block px-5 py-4 hover:bg-slate-50 transition">
+        <div class="flex items-center gap-2 flex-wrap">
+            {% if post.is_pinned %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100"><i class="fa-solid fa-thumbtack mr-1"></i>고정</span>{% endif %}
+            {% if post.term %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-50 text-slate-500 border border-slate-100">{{ post.term }}</span>{% endif %}
+            <span class="text-sm font-bold text-slate-800">{{ post.title }}</span>
+            {% if post.comments.count %}<span class="text-[11px] font-bold text-emerald-600">[{{ post.comments.count }}]</span>{% endif %}
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1">{{ post.author.display_name }} · {{ post.created_at|date:"Y-m-d H:i" }}</p>
+    </a>
+    {% empty %}
+    <p class="text-sm text-slate-400 text-center py-16">{% if query or current_term %}조건에 맞는 글이 없어요.{% else %}아직 인수인계 글이 없어요. 첫 글을 남겨 주세요.{% endif %}</p>
+    {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<div class="flex justify-center gap-2 mt-5 text-xs font-bold">
+    {% if page.has_previous %}<a class="px-3 py-2 rounded-lg bg-white border border-slate-200" href="?page={{ page.previous_page_number }}{% if current_term %}&term={{ current_term|urlencode }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">이전</a>{% endif %}
+    <span class="px-3 py-2 text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="px-3 py-2 rounded-lg bg-white border border-slate-200" href="?page={{ page.next_page_number }}{% if current_term %}&term={{ current_term|urlencode }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">다음</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
