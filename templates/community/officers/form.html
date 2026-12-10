@@ -1,0 +1,27 @@
+{% extends 'community/community_base.html' %}
+{% block title %}{% if post %}수정{% else %}글쓰기{% endif %} | 임원진 인수인계{% endblock title %}
+{% block banner_icon %}fa-lock{% endblock %}
+{% block banner_badge_icon %}fa-lock{% endblock %}
+{% block banner_badge_text %}임원진 전용{% endblock %}
+{% block banner_title %}임원진 인수인계{% endblock %}
+{% block banner_description %}회장·부회장·임원진만 볼 수 있습니다.{% endblock %}
+
+{% block community_content %}
+<h2 class="text-xl font-bold text-slate-800 border-b border-slate-200 pb-4 mb-5">{% if post %}글 수정{% else %}인수인계 글쓰기{% endif %}</h2>
+<form method="post" id="officer-form" class="bg-white rounded-2xl border border-slate-100 p-5 space-y-4">
+    {% csrf_token %}
+    <div class="flex gap-3 flex-wrap">
+        <label class="flex-1 min-w-[10rem]"><span class="block text-xs font-bold text-slate-500 mb-1">기수(임기)</span>
+            <input type="text" name="term" value="{{ values.term }}" maxlength="30" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+        {% if can_manage %}<label class="flex items-end gap-2 text-sm font-bold text-slate-600 pb-2"><input type="checkbox" name="is_pinned" {% if post.is_pinned %}checked{% endif %}> 상단 고정</label>{% endif %}
+    </div>
+    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">제목</span>
+        <input type="text" name="title" value="{{ values.title }}" maxlength="200" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">내용 <span class="font-normal text-slate-400">(# 제목, - 목록, **굵게**, `코드`, 표(| a | b |)를 쓸 수 있어요. 사진·파일 첨부는 보안상 지원하지 않습니다)</span></span>
+        <textarea name="content" rows="16" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm leading-relaxed" style="font-family:inherit">{{ values.content }}</textarea></label>
+    <div class="flex justify-end gap-2">
+        <a href="{% if post %}{% url 'officer_detail' post.pk %}{% else %}{% url 'officer_list' %}{% endif %}" class="text-xs font-bold text-slate-500 px-4 py-2.5">취소</a>
+        <button type="submit" class="text-xs font-bold px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">{% if post %}수정{% else %}올리기{% endif %}</button>
+    </div>
+</form>
+{% endblock %}

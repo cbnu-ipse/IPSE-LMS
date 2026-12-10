@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import officer_views, views
 
 urlpatterns = [
     path('', views.community_main, name='community_main'),
@@ -9,6 +9,14 @@ urlpatterns = [
     path('notice/<int:notice_id>/', views.notice_detail, name='notice_detail'),
     path('activity/<int:activity_id>/', views.activity_detail, name='activity_detail'),
     path('upload-image/', views.upload_editor_image, name='upload_editor_image'),
+    # 임원진 전용 인수인계 게시판 (회장·부회장·임원진만, community/officers.py)
+    path('officers/', officer_views.officer_list, name='officer_list'),
+    path('officers/new/', officer_views.officer_create, name='officer_create'),
+    path('officers/<int:post_id>/', officer_views.officer_detail, name='officer_detail'),
+    path('officers/<int:post_id>/edit/', officer_views.officer_edit, name='officer_edit'),
+    path('officers/<int:post_id>/delete/', officer_views.officer_delete, name='officer_delete'),
+    path('officers/<int:post_id>/comments/add/', officer_views.officer_comment_add, name='officer_comment_add'),
+    path('officers/<int:post_id>/comments/<int:comment_id>/delete/', officer_views.officer_comment_delete, name='officer_comment_delete'),
     path('img/<int:width>/<path:name>', views.resized_image, name='resized_image'),
     path('upload-video/', views.upload_editor_video, name='upload_editor_video'),
     path('schedules/', views.schedule_list, name='schedule_list'),

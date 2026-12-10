@@ -687,3 +687,33 @@ class Guestbook(models.Model):
 
     def __str__(self):
         return f"{self.author.display_name}: {self.content[:30]}"
+
+class OfficerPost(models.Model):
+    """임원진 인수인계 게시판의 글 (community/officers.py). CommunityPost와 완전히 다른 테이블이라 일반 게시판 화면에 섞이지 않는다."""
+    title = models.CharField(max_length=200, verbose_name="제목")
+    content = models.TextField(verbose_name="내용")
+    term = models.CharField(max_length=30, blank=True, default="", verbose_name="기수(임기)", help_text="예: 2026 임원진")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="officer_posts", verbose_name="작성자")
+    is_pinned = models.BooleanField(default=False, verbose_name="상단 고정")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일시")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="수정일시")
+
+    class Meta:
+        ordering = ["-is_pinned", "-created_at"]
+        verbose_name = "임원진 인수인계 글"
+        verbose_name_plural = "임원진 인수인계 글"
+
+    def __str__(self):
+        return self.title
+
+
+class OfficerComment(models.Model):
+    post = models.ForeignKey(OfficerPost, on_delete=models.CASCADE, related_name="comments", verbose_name="글")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="officer_comments", verbose_name="작성자")
+    content = models.TextField(verbose_name="내용")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일시")
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "임원진 인수인계 댓글"
+        verbose_name_plural = "임원진 인수인계 댓글"

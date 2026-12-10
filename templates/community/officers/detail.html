@@ -1,0 +1,53 @@
+{% extends 'community/community_base.html' %}
+{% load static %}
+{% block title %}{{ post.title }} | 임원진 인수인계{% endblock title %}
+{% block banner_icon %}fa-lock{% endblock %}
+{% block banner_badge_icon %}fa-lock{% endblock %}
+{% block banner_badge_text %}임원진 전용{% endblock %}
+{% block banner_title %}임원진 인수인계{% endblock %}
+{% block banner_description %}회장·부회장·임원진만 볼 수 있습니다.{% endblock %}
+
+{% block community_content %}
+<div class="mb-4"><a href="{% url 'officer_list' %}" class="text-xs font-bold text-slate-400 hover:text-slate-600">&larr; 목록으로</a></div>
+<article class="bg-white rounded-2xl border border-slate-100 p-6">
+    <div class="flex items-center gap-2 flex-wrap mb-2">
+        {% if post.is_pinned %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100"><i class="fa-solid fa-thumbtack mr-1"></i>고정</span>{% endif %}
+        {% if post.term %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-50 text-slate-500 border border-slate-100">{{ post.term }}</span>{% endif %}
+    </div>
+    <h1 class="text-xl font-bold text-slate-800">{{ post.title }}</h1>
+    <p class="text-[11px] text-slate-400 mt-1">{{ post.author.display_name }} · {{ post.created_at|date:"Y-m-d H:i" }}{% if post.updated_at|date:"YmdHi" != post.created_at|date:"YmdHi" %} (수정 {{ post.updated_at|date:"Y-m-d H:i" }}){% endif %}</p>
+    <div id="officer-body" class="md-body mt-5 text-sm text-slate-700 leading-relaxed" style="overflow-wrap:anywhere"></div>
+    {{ post.content|json_script:"officer-content" }}
+    {% if can_edit or can_delete %}
+    <div class="flex gap-2 justify-end mt-6 pt-4 border-t border-slate-100">
+        {% if can_edit %}<a href="{% url 'officer_edit' post.pk %}" class="text-xs font-bold px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">수정</a>{% endif %}
+        {% if can_delete %}<form method="post" action="{% url 'officer_delete' post.pk %}" onsubmit="return confirm('이 글을 삭제할까요? 댓글도 함께 지워집니다.');">{% csrf_token %}<button type="submit" class="text-xs font-bold px-4 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50">삭제</button></form>{% endif %}
+    </div>
+    {% endif %}
+</article>
+
+<section class="mt-6">
+    <h3 class="text-sm font-bold text-slate-700 mb-3">댓글 {{ comments|length }}</h3>
+    <div id="officer-comments" class="space-y-2">
+        {% for c in comments %}
+        <div class="bg-white rounded-xl border border-slate-100 px-4 py-3">
+            <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-600">{{ c.author.display_name }} <span class="font-normal text-slate-400">· {{ c.created_at|date:"Y-m-d H:i" }}</span></span>
+                {% if c.author_id == request.user.pk or can_manage %}<form method="post" action="{% url 'officer_comment_delete' post.pk c.pk %}" onsubmit="return confirm('댓글을 삭제할까요?');">{% csrf_token %}<button type="submit" class="text-[11px] text-slate-400 hover:text-rose-500">삭제</button></form>{% endif %}</div>
+            <p class="text-sm text-slate-700 mt-1 whitespace-pre-wrap" style="overflow-wrap:anywhere">{{ c.content }}</p>
+        </div>
+        {% empty %}<p class="text-xs text-slate-400">아직 댓글이 없어요.</p>{% endfor %}
+    </div>
+    <form method="post" action="{% url 'officer_comment_add' post.pk %}" class="mt-3 flex gap-2">
+        {% csrf_token %}
+        <textarea name="content" rows="2" maxlength="{{ comment_max }}" required placeholder="댓글을 입력하세요" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+        <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white">등록</button>
+    </form>
+</section>
+<script src="{% static 'js/markdown-lite.js' %}?v={{ static_version }}"></script>
+<script>
+    (function () {   // 본문은 안전한 마크다운 렌더러로 그린다 (모든 글자를 먼저 이스케이프한 뒤 정해진 서식만 태그로 바꾼다)
+        var box = document.getElementById('officer-body'), src = document.getElementById('officer-content');
+        try { box.innerHTML = window.renderMarkdown(JSON.parse(src.textContent)); } catch (e) { box.textContent = JSON.parse(src.textContent); }
+    })();
+</script>
+{% endblock %}
