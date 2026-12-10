@@ -8,7 +8,7 @@
 
 {% block community_content %}
 <h2 class="text-xl font-bold text-slate-800 border-b border-slate-200 pb-4 mb-5">{% if post %}글 수정{% else %}인수인계 글쓰기{% endif %}</h2>
-<form method="post" id="officer-form" class="bg-white rounded-2xl border border-slate-100 p-5 space-y-4">
+<form method="post" id="officer-form" enctype="multipart/form-data" class="bg-white rounded-2xl border border-slate-100 p-5 space-y-4">
     {% csrf_token %}
     <div class="flex gap-3 flex-wrap">
         <label class="flex-1 min-w-[10rem]"><span class="block text-xs font-bold text-slate-500 mb-1">기수(임기)</span>
@@ -17,8 +17,10 @@
     </div>
     <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">제목</span>
         <input type="text" name="title" value="{{ values.title }}" maxlength="200" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
-    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">내용 <span class="font-normal text-slate-400">(# 제목, - 목록, **굵게**, `코드`, 표(| a | b |)를 쓸 수 있어요. 사진·파일 첨부는 보안상 지원하지 않습니다)</span></span>
+    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">내용 <span class="font-normal text-slate-400">(# 제목, - 목록, **굵게**, `코드`, 표(| a | b |)를 쓸 수 있어요. </span></span>
         <textarea name="content" rows="16" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm leading-relaxed" style="font-family:inherit">{{ values.content }}</textarea></label>
+    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">첨부 파일 <span class="font-normal text-slate-400">(파일당 20MB, 한 번에 합계 20MB까지, 글당 10개. 암호화되어 임원진만 내려받을 수 있어요)</span></span>
+        <input type="file" name="files" multiple class="w-full text-sm"></label>
     <div class="flex justify-end gap-2">
         <a href="{% if post %}{% url 'officer_detail' post.pk %}{% else %}{% url 'officer_list' %}{% endif %}" class="text-xs font-bold text-slate-500 px-4 py-2.5">취소</a>
         <button type="submit" class="text-xs font-bold px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">{% if post %}수정{% else %}올리기{% endif %}</button>

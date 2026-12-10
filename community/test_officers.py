@@ -1,8 +1,13 @@
-from django.test import TestCase
+import os
+import shutil
+import tempfile
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import User
-from community.models import CommunityPost, OfficerComment, OfficerPost
+from community.models import CommunityPost, OfficerAttachment, OfficerComment, OfficerPost
 
 
 def make(username, **flags):
@@ -101,3 +106,61 @@ class OfficerBoardTests(TestCase):
         self.assertContains(r, "old")
         self.assertNotContains(r, "SECRET-HANDOVER")
         self.assertContains(self.client.get(reverse("officer_list"), {"q": "zzz"}), "old")
+
+
+class OfficerAttachmentTests(TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.override = override_settings(MEDIA_ROOT=self.tmp)
+        self.override.enable()
+        self.exec = make("exec", is_executive=True)
+        self.other = make("exec2", is_executive=True)
+        self.president = make("pres", is_president=True)
+        self.student = make("stu", is_student=True)
+        self.client.force_login(self.exec)
+        self.client.post(reverse("officer_create"), {
+            "title": "T", "content": "C",
+            "files": [SimpleUploadedFile("../../인수인계.pdf", b"TOP-SECRET-BYTES"), SimpleUploadedFile("b.txt", b"x")],
+        })
+        self.post = OfficerPost.objects.get()
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_stored_encrypted_and_name_sanitized(self):
+        att = OfficerAttachment.objects.get(name="인수인계.pdf")
+        raw = open(os.path.join(self.tmp, "officer_private", att.stored), "rb").read()
+        self.assertNotIn(b"TOP-SECRET-BYTES", raw)
+        self.assertEqual(OfficerAttachment.objects.count(), 2)
+
+    def test_officer_downloads_original_bytes_as_attachment(self):
+        att = OfficerAttachment.objects.get(name="인수인계.pdf")
+        r = self.client.get(reverse("officer_attachment_download", args=[self.post.pk, att.pk]))
+        self.assertEqual(b"".join(r.streaming_content), b"TOP-SECRET-BYTES")
+        self.assertIn("attachment", r["Content-Disposition"])
+        self.assertEqual(r["X-Content-Type-Options"], "nosniff")
+
+    def test_non_officers_cannot_download_or_delete(self):
+        att = OfficerAttachment.objects.first()
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse("officer_attachment_download", args=[self.post.pk, att.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("officer_attachment_delete", args=[self.post.pk, att.pk])).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("officer_attachment_download", args=[self.post.pk, att.pk])).status_code, 302)
+
+    def test_delete_permissions_and_file_cleanup(self):
+        att = OfficerAttachment.objects.first()
+        path = os.path.join(self.tmp, "officer_private", att.stored)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(reverse("officer_attachment_delete", args=[self.post.pk, att.pk])).status_code, 404)
+        self.client.force_login(self.president)
+        self.client.post(reverse("officer_attachment_delete", args=[self.post.pk, att.pk]))
+        self.assertFalse(os.path.exists(path))
+        self.client.post(reverse("officer_delete", args=[self.post.pk]))
+        self.assertEqual(os.listdir(os.path.join(self.tmp, "officer_private")), [])
+
+    def test_limits(self):
+        files = [SimpleUploadedFile(f"f{i}.txt", b"x") for i in range(12)]
+        self.client.post(reverse("officer_edit", args=[self.post.pk]), {"title": "T", "content": "C", "files": files})
+        self.assertEqual(self.post.attachments.count(), 10)

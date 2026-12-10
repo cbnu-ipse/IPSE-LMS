@@ -1,14 +1,17 @@
-"""임원진 인수인계 게시판 화면 (권한·보안 설명은 community/officers.py). 알림·점수·첨부·좋아요는 만들지 않는다."""
+"""임원진 인수인계 게시판 화면 (권한·보안 설명은 community/officers.py). 알림·점수·좋아요는 만들지 않는다. 첨부는 암호화해 비공개 폴더에 저장."""
 from datetime import date
 
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .models import OfficerComment, OfficerPost
+import io
+
+from . import officer_files
+from .models import OfficerAttachment, OfficerComment, OfficerPost
 from .officers import can_manage, officer_required
 
 PER_PAGE = 20
@@ -54,6 +57,23 @@ def _clean_form(request, post=None):
     return {"title": title, "content": content, "term": term or default_term()}, errors
 
 
+def _save_files(request, post):
+    """Attach uploaded files (encrypted). Returns a list of error strings; valid files are still saved."""
+    errors = []
+    room = officer_files.MAX_FILES_PER_POST - post.attachments.count()
+    for f in request.FILES.getlist("files"):
+        if room <= 0:
+            errors.append(f"첨부는 글당 {officer_files.MAX_FILES_PER_POST}개까지입니다.")
+            break
+        if f.size > officer_files.MAX_FILE_BYTES:
+            errors.append(f"'{officer_files.clean_name(f.name)}'은(는) 20MB를 넘어 올리지 못했어요.")
+            continue
+        OfficerAttachment.objects.create(post=post, uploader=request.user, name=officer_files.clean_name(f.name),
+                                         stored=officer_files.save_encrypted(f), size=f.size)
+        room -= 1
+    return errors
+
+
 @officer_required
 def officer_create(request):
     values = {"title": "", "content": "", "term": default_term()}
@@ -61,6 +81,8 @@ def officer_create(request):
         values, errors = _clean_form(request)
         if not errors:
             post = OfficerPost.objects.create(author=request.user, is_pinned=can_manage(request.user) and request.POST.get("is_pinned") == "on", **values)
+            for error in _save_files(request, post):
+                messages.error(request, error)
             messages.success(request, "인수인계 글을 올렸습니다.")
             return redirect("officer_detail", post_id=post.pk)
         for error in errors:
@@ -72,8 +94,9 @@ def officer_create(request):
 def officer_detail(request, post_id):
     post = get_object_or_404(OfficerPost.objects.select_related("author"), pk=post_id)
     comments = post.comments.select_related("author")
+    attachments = post.attachments.all()
     return render(request, "community/officers/detail.html", _ctx(
-        request, post=post, comments=comments, can_edit=post.author_id == request.user.pk,
+        request, post=post, comments=comments, attachments=attachments, attachment_room=officer_files.MAX_FILES_PER_POST - len(attachments), can_edit=post.author_id == request.user.pk,
         can_delete=post.author_id == request.user.pk or can_manage(request.user), comment_max=COMMENT_MAX))
 
 
@@ -90,6 +113,8 @@ def officer_edit(request, post_id):
             if can_manage(request.user):
                 post.is_pinned = request.POST.get("is_pinned") == "on"
             post.save()
+            for error in _save_files(request, post):
+                messages.error(request, error)
             messages.success(request, "수정했습니다.")
             return redirect("officer_detail", post_id=post.pk)
         for error in errors:
@@ -103,6 +128,8 @@ def officer_delete(request, post_id):
     post = get_object_or_404(OfficerPost, pk=post_id)
     if post.author_id != request.user.pk and not can_manage(request.user):
         raise Http404("페이지를 찾을 수 없습니다.")
+    for stored in list(post.attachments.values_list("stored", flat=True)):
+        officer_files.remove(stored)
     post.delete()
     messages.success(request, "삭제했습니다.")
     return redirect("officer_list")
@@ -127,4 +154,28 @@ def officer_comment_delete(request, post_id, comment_id):
     if comment.author_id != request.user.pk and not can_manage(request.user):
         raise Http404("페이지를 찾을 수 없습니다.")
     comment.delete()
+    return redirect("officer_detail", post_id=post_id)
+
+
+@officer_required
+def officer_attachment_download(request, post_id, file_id):
+    att = get_object_or_404(OfficerAttachment, pk=file_id, post_id=post_id)
+    try:
+        data = officer_files.read_decrypted(att.stored)
+    except Exception:
+        raise Http404("파일을 찾을 수 없습니다.")
+    response = FileResponse(io.BytesIO(data), as_attachment=True, filename=att.name, content_type="application/octet-stream")
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@officer_required
+@require_POST
+def officer_attachment_delete(request, post_id, file_id):
+    att = get_object_or_404(OfficerAttachment, pk=file_id, post_id=post_id)
+    if att.uploader_id != request.user.pk and not can_manage(request.user):
+        raise Http404("페이지를 찾을 수 없습니다.")
+    officer_files.remove(att.stored)
+    att.delete()
+    messages.success(request, "첨부를 삭제했습니다.")
     return redirect("officer_detail", post_id=post_id)

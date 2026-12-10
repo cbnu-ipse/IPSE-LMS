@@ -717,3 +717,18 @@ class OfficerComment(models.Model):
         ordering = ["created_at"]
         verbose_name = "임원진 인수인계 댓글"
         verbose_name_plural = "임원진 인수인계 댓글"
+
+
+class OfficerAttachment(models.Model):
+    """Encrypted file attached to an officers-board post. The bytes live under MEDIA_ROOT/officer_private
+    (blocked in nginx) and are only readable through the officer-only download view."""
+
+    post = models.ForeignKey(OfficerPost, on_delete=models.CASCADE, related_name="attachments")
+    uploader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="officer_attachments")
+    name = models.CharField(max_length=200)
+    stored = models.CharField(max_length=64, unique=True)
+    size = models.PositiveBigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
