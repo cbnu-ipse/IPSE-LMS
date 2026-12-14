@@ -8,8 +8,8 @@ from cryptography.fernet import Fernet
 from decouple import config
 from django.conf import settings
 
-MAX_FILE_BYTES = 20 * 1024 * 1024
-MAX_FILES_PER_POST = 10
+MAX_FILE_BYTES = 50 * 1024 * 1024
+MAX_FILES_PER_POST = 25
 
 
 def _fernet():
@@ -57,4 +57,4 @@ def remove(stored):
 
 def clean_name(name):
     name = os.path.basename((name or "").replace("\\", "/")).strip().replace("\x00", "")
-    return (name or "file")[-200:]
+    return (name or "file")[-500:]

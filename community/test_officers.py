@@ -161,9 +161,9 @@ class OfficerAttachmentTests(TestCase):
         self.assertEqual(os.listdir(os.path.join(self.tmp, "officer_private")), [])
 
     def test_limits(self):
-        files = [SimpleUploadedFile(f"f{i}.txt", b"x") for i in range(12)]
+        files = [SimpleUploadedFile(f"f{i}.txt", b"x") for i in range(30)]
         self.client.post(reverse("officer_edit", args=[self.post.pk]), {"title": "T", "content": "C", "files": files})
-        self.assertEqual(self.post.attachments.count(), 10)
+        self.assertEqual(self.post.attachments.count(), 25)
 
 
 class OfficerVisibilityTests(TestCase):
