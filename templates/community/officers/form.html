@@ -12,7 +12,7 @@
     {% csrf_token %}
     <div class="flex gap-3 flex-wrap">
         <label class="flex-1 min-w-[10rem]"><span class="block text-xs font-bold text-slate-500 mb-1">기수(임기)</span>
-            <input type="text" name="term" value="{{ values.term }}" maxlength="30" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+            <input type="text" name="term" value="{{ values.term }}" maxlength="75" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
         {% if can_manage %}<label class="flex items-end gap-2 text-sm font-bold text-slate-600 pb-2"><input type="checkbox" name="is_pinned" {% if post.is_pinned %}checked{% endif %}> 상단 고정</label>{% endif %}
     </div>
     <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">열람 범위 <span class="font-normal text-slate-400">(첨부 파일과 댓글에도 똑같이 적용돼요)</span></span>
@@ -21,10 +21,10 @@
             <option value="top" {% if values.visibility == 'top' %}selected{% endif %}>회장·부회장만 (작성자 본인은 볼 수 있어요)</option>
         </select></label>
     <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">제목</span>
-        <input type="text" name="title" value="{{ values.title }}" maxlength="200" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+        <input type="text" name="title" value="{{ values.title }}" maxlength="500" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
     <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">내용 <span class="font-normal text-slate-400">(# 제목, - 목록, **굵게**, `코드`, 표(| a | b |)를 쓸 수 있어요. </span></span>
         <textarea name="content" rows="16" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm leading-relaxed" style="font-family:inherit">{{ values.content }}</textarea></label>
-    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">첨부 파일 <span class="font-normal text-slate-400">(파일당 20MB, 한 번에 합계 90MB까지, 글당 10개. 암호화되어 임원진만 내려받을 수 있어요)</span></span>
+    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">첨부 파일 <span class="font-normal text-slate-400">(파일당 50MB, 한 번에 합계 90MB까지, 글당 25개. 암호화되어 임원진만 내려받을 수 있어요)</span></span>
         <input type="file" name="files" id="officer-files-input" multiple class="w-full text-sm"><span id="officer-files-error" class="block text-xs font-bold text-rose-600 mt-1"></span></label>
     <div class="flex justify-end gap-2">
         <a href="{% if post %}{% url 'officer_detail' post.pk %}{% else %}{% url 'officer_list' %}{% endif %}" class="text-xs font-bold text-slate-500 px-4 py-2.5">취소</a>
@@ -34,12 +34,12 @@
 <script>
     (function () {   // 서버 한도를 넘는 파일은 올리기 전에 막아, 업로드가 끝없이 도는 일을 막는다
         var input = document.getElementById('officer-files-input'), err = document.getElementById('officer-files-error');
-        var FILE_MAX = 20 * 1024 * 1024, TOTAL_MAX = 90 * 1024 * 1024;
+        var FILE_MAX = 50 * 1024 * 1024, TOTAL_MAX = 90 * 1024 * 1024;
         input.addEventListener('change', function () {
             var total = 0, bad = '';
-            Array.prototype.forEach.call(input.files, function (f) { total += f.size; if (f.size > FILE_MAX) bad = f.name + '은(는) 20MB를 넘어요.'; });
+            Array.prototype.forEach.call(input.files, function (f) { total += f.size; if (f.size > FILE_MAX) bad = f.name + '은(는) 50MB를 넘어요.'; });
             if (!bad && total > TOTAL_MAX) bad = '한 번에 올릴 수 있는 합계는 90MB예요. 나눠서 올려 주세요.';
-            if (!bad && input.files.length > 10) bad = '첨부는 글당 10개까지예요.';
+            if (!bad && input.files.length > 25) bad = '첨부는 글당 25개까지예요.';
             err.textContent = bad;
             if (bad) input.value = '';
         });

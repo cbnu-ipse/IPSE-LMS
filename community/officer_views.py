@@ -15,10 +15,10 @@ from .models import OfficerAttachment, OfficerComment, OfficerPost
 from .officers import can_manage, officer_required
 
 PER_PAGE = 20
-TITLE_MAX = 200
-TERM_MAX = 30
-CONTENT_MAX = 50_000
-COMMENT_MAX = 2_000
+TITLE_MAX = 500
+TERM_MAX = 75
+CONTENT_MAX = 125_000
+COMMENT_MAX = 5_000
 
 
 def default_term():
@@ -77,7 +77,7 @@ def _save_files(request, post):
             errors.append(f"첨부는 글당 {officer_files.MAX_FILES_PER_POST}개까지입니다.")
             break
         if f.size > officer_files.MAX_FILE_BYTES:
-            errors.append(f"'{officer_files.clean_name(f.name)}'은(는) 20MB를 넘어 올리지 못했어요.")
+            errors.append(f"'{officer_files.clean_name(f.name)}'은(는) 50MB를 넘어 올리지 못했어요.")
             continue
         OfficerAttachment.objects.create(post=post, uploader=request.user, name=officer_files.clean_name(f.name),
                                          stored=officer_files.save_encrypted(f), size=f.size)

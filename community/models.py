@@ -690,9 +690,9 @@ class Guestbook(models.Model):
 
 class OfficerPost(models.Model):
     """임원진 인수인계 게시판의 글 (community/officers.py). CommunityPost와 완전히 다른 테이블이라 일반 게시판 화면에 섞이지 않는다."""
-    title = models.CharField(max_length=200, verbose_name="제목")
+    title = models.CharField(max_length=500, verbose_name="제목")
     content = models.TextField(verbose_name="내용")
-    term = models.CharField(max_length=30, blank=True, default="", verbose_name="기수(임기)", help_text="예: 2026 임원진")
+    term = models.CharField(max_length=75, blank=True, default="", verbose_name="기수(임기)", help_text="예: 2026 임원진")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="officer_posts", verbose_name="작성자")
     is_pinned = models.BooleanField(default=False, verbose_name="상단 고정")
     VISIBILITY_ALL = "all"
@@ -729,7 +729,7 @@ class OfficerAttachment(models.Model):
 
     post = models.ForeignKey(OfficerPost, on_delete=models.CASCADE, related_name="attachments")
     uploader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="officer_attachments")
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=500)
     stored = models.CharField(max_length=64, unique=True)
     size = models.PositiveBigIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
