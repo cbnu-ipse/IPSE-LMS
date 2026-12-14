@@ -127,5 +127,9 @@ jobs:
       - name: Deploy
         run: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans
 
+      # nginx.conf is bind-mounted and nginx only reads it at start, so `up -d` alone never applies config changes
+      - name: Restart nginx to apply its config
+        run: docker compose -f docker-compose.yml -f docker-compose.prod.yml restart nginx
+
       - name: Remove dangling images
         run: docker image prune -f
