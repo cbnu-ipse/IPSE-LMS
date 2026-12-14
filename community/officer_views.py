@@ -25,20 +25,28 @@ def default_term():
     return f"{date.today().year} 임원진"
 
 
+def visible_posts(user):
+    """Posts this officer may open: everything for president/vice, otherwise 'all' posts plus their own."""
+    posts = OfficerPost.objects.all()
+    if can_manage(user):
+        return posts
+    return posts.filter(Q(visibility=OfficerPost.VISIBILITY_ALL) | Q(author=user))
+
+
 def _ctx(request, **extra):
     return {"can_manage": can_manage(request.user), **extra}
 
 
 @officer_required
 def officer_list(request):
-    posts = OfficerPost.objects.select_related("author").all()
+    posts = visible_posts(request.user).select_related("author")
     term = request.GET.get("term", "").strip()
     query = request.GET.get("q", "").strip()
     if term:
         posts = posts.filter(term=term)
     if query:
         posts = posts.filter(Q(title__icontains=query) | Q(content__icontains=query))
-    terms = list(OfficerPost.objects.exclude(term="").order_by("-term").values_list("term", flat=True).distinct())
+    terms = list(visible_posts(request.user).exclude(term="").order_by("-term").values_list("term", flat=True).distinct())
     page = Paginator(posts, PER_PAGE).get_page(request.GET.get("page"))
     return render(request, "community/officers/list.html", _ctx(request, page=page, terms=terms, current_term=term, query=query))
 
@@ -54,7 +62,10 @@ def _clean_form(request, post=None):
         errors.append("내용을 입력해주세요.")
     elif len(content) > CONTENT_MAX:
         errors.append(f"내용은 {CONTENT_MAX:,}자까지 쓸 수 있어요.")
-    return {"title": title, "content": content, "term": term or default_term()}, errors
+    visibility = request.POST.get("visibility", OfficerPost.VISIBILITY_ALL)
+    if visibility not in dict(OfficerPost.VISIBILITY_CHOICES):
+        visibility = OfficerPost.VISIBILITY_ALL
+    return {"title": title, "content": content, "term": term or default_term(), "visibility": visibility}, errors
 
 
 def _save_files(request, post):
@@ -76,7 +87,7 @@ def _save_files(request, post):
 
 @officer_required
 def officer_create(request):
-    values = {"title": "", "content": "", "term": default_term()}
+    values = {"title": "", "content": "", "term": default_term(), "visibility": OfficerPost.VISIBILITY_ALL}
     if request.method == "POST":
         values, errors = _clean_form(request)
         if not errors:
@@ -92,7 +103,7 @@ def officer_create(request):
 
 @officer_required
 def officer_detail(request, post_id):
-    post = get_object_or_404(OfficerPost.objects.select_related("author"), pk=post_id)
+    post = get_object_or_404(visible_posts(request.user).select_related("author"), pk=post_id)
     comments = post.comments.select_related("author")
     attachments = post.attachments.all()
     return render(request, "community/officers/detail.html", _ctx(
@@ -102,14 +113,14 @@ def officer_detail(request, post_id):
 
 @officer_required
 def officer_edit(request, post_id):
-    post = get_object_or_404(OfficerPost, pk=post_id)
+    post = get_object_or_404(visible_posts(request.user), pk=post_id)
     if post.author_id != request.user.pk:
         raise Http404("페이지를 찾을 수 없습니다.")                       # 남의 글은 수정할 수 없다 (삭제는 회장·부회장 가능)
-    values = {"title": post.title, "content": post.content, "term": post.term}
+    values = {"title": post.title, "content": post.content, "term": post.term, "visibility": post.visibility}
     if request.method == "POST":
         values, errors = _clean_form(request, post)
         if not errors:
-            post.title, post.content, post.term = values["title"], values["content"], values["term"]
+            post.title, post.content, post.term, post.visibility = values["title"], values["content"], values["term"], values["visibility"]
             if can_manage(request.user):
                 post.is_pinned = request.POST.get("is_pinned") == "on"
             post.save()
@@ -125,7 +136,7 @@ def officer_edit(request, post_id):
 @officer_required
 @require_POST
 def officer_delete(request, post_id):
-    post = get_object_or_404(OfficerPost, pk=post_id)
+    post = get_object_or_404(visible_posts(request.user), pk=post_id)
     if post.author_id != request.user.pk and not can_manage(request.user):
         raise Http404("페이지를 찾을 수 없습니다.")
     for stored in list(post.attachments.values_list("stored", flat=True)):
@@ -138,7 +149,7 @@ def officer_delete(request, post_id):
 @officer_required
 @require_POST
 def officer_comment_add(request, post_id):
-    post = get_object_or_404(OfficerPost, pk=post_id)
+    post = get_object_or_404(visible_posts(request.user), pk=post_id)
     content = request.POST.get("content", "").strip()
     if not content or len(content) > COMMENT_MAX:
         messages.error(request, f"댓글은 1~{COMMENT_MAX:,}자로 입력해주세요.")
@@ -150,7 +161,7 @@ def officer_comment_add(request, post_id):
 @officer_required
 @require_POST
 def officer_comment_delete(request, post_id, comment_id):
-    comment = get_object_or_404(OfficerComment, pk=comment_id, post_id=post_id)
+    comment = get_object_or_404(OfficerComment, pk=comment_id, post__in=visible_posts(request.user), post_id=post_id)
     if comment.author_id != request.user.pk and not can_manage(request.user):
         raise Http404("페이지를 찾을 수 없습니다.")
     comment.delete()
@@ -159,7 +170,7 @@ def officer_comment_delete(request, post_id, comment_id):
 
 @officer_required
 def officer_attachment_download(request, post_id, file_id):
-    att = get_object_or_404(OfficerAttachment, pk=file_id, post_id=post_id)
+    att = get_object_or_404(OfficerAttachment, pk=file_id, post__in=visible_posts(request.user), post_id=post_id)
     try:
         data = officer_files.read_decrypted(att.stored)
     except Exception:
@@ -172,7 +183,7 @@ def officer_attachment_download(request, post_id, file_id):
 @officer_required
 @require_POST
 def officer_attachment_delete(request, post_id, file_id):
-    att = get_object_or_404(OfficerAttachment, pk=file_id, post_id=post_id)
+    att = get_object_or_404(OfficerAttachment, pk=file_id, post__in=visible_posts(request.user), post_id=post_id)
     if att.uploader_id != request.user.pk and not can_manage(request.user):
         raise Http404("페이지를 찾을 수 없습니다.")
     officer_files.remove(att.stored)

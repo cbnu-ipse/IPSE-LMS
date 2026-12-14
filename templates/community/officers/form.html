@@ -15,6 +15,11 @@
             <input type="text" name="term" value="{{ values.term }}" maxlength="30" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
         {% if can_manage %}<label class="flex items-end gap-2 text-sm font-bold text-slate-600 pb-2"><input type="checkbox" name="is_pinned" {% if post.is_pinned %}checked{% endif %}> 상단 고정</label>{% endif %}
     </div>
+    <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">열람 범위 <span class="font-normal text-slate-400">(첨부 파일과 댓글에도 똑같이 적용돼요)</span></span>
+        <select name="visibility" id="officer-visibility" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="all" {% if values.visibility != 'top' %}selected{% endif %}>임원진 전체 (회장·부회장·임원진)</option>
+            <option value="top" {% if values.visibility == 'top' %}selected{% endif %}>회장·부회장만 (작성자 본인은 볼 수 있어요)</option>
+        </select></label>
     <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">제목</span>
         <input type="text" name="title" value="{{ values.title }}" maxlength="200" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
     <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">내용 <span class="font-normal text-slate-400">(# 제목, - 목록, **굵게**, `코드`, 표(| a | b |)를 쓸 수 있어요. </span></span>

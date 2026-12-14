@@ -695,6 +695,10 @@ class OfficerPost(models.Model):
     term = models.CharField(max_length=30, blank=True, default="", verbose_name="기수(임기)", help_text="예: 2026 임원진")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="officer_posts", verbose_name="작성자")
     is_pinned = models.BooleanField(default=False, verbose_name="상단 고정")
+    VISIBILITY_ALL = "all"
+    VISIBILITY_TOP = "top"
+    VISIBILITY_CHOICES = [(VISIBILITY_ALL, "임원진 전체"), (VISIBILITY_TOP, "회장·부회장만")]
+    visibility = models.CharField(max_length=8, choices=VISIBILITY_CHOICES, default=VISIBILITY_ALL, verbose_name="열람 범위")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일시")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="수정일시")
 

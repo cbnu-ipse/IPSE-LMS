@@ -26,6 +26,7 @@
     <a href="{% url 'officer_detail' post.pk %}" class="block px-5 py-4 hover:bg-slate-50 transition">
         <div class="flex items-center gap-2 flex-wrap">
             {% if post.is_pinned %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100"><i class="fa-solid fa-thumbtack mr-1"></i>고정</span>{% endif %}
+            {% if post.visibility == 'top' %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-100"><i class="fa-solid fa-user-shield mr-1"></i>회장·부회장만</span>{% endif %}
             {% if post.term %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-50 text-slate-500 border border-slate-100">{{ post.term }}</span>{% endif %}
             <span class="text-sm font-bold text-slate-800">{{ post.title }}</span>
             {% if post.comments.count %}<span class="text-[11px] font-bold text-emerald-600">[{{ post.comments.count }}]</span>{% endif %}
