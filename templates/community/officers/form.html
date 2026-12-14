@@ -26,11 +26,53 @@
         <textarea name="content" rows="16" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm leading-relaxed" style="font-family:inherit">{{ values.content }}</textarea></label>
     <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">첨부 파일 <span class="font-normal text-slate-400">(파일당 50MB, 한 번에 합계 90MB까지, 글당 25개. 암호화되어 임원진만 내려받을 수 있어요)</span></span>
         <input type="file" name="files" id="officer-files-input" multiple class="w-full text-sm"><span id="officer-files-error" class="block text-xs font-bold text-rose-600 mt-1"></span></label>
+    <div id="officer-upload-progress" class="hidden">
+        <div class="flex justify-between text-xs font-bold text-slate-500 mb-1"><span id="officer-upload-label">올리는 중…</span><span id="officer-upload-pct">0%</span></div>
+        <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div id="officer-upload-bar" class="h-full bg-emerald-500" style="width:0%;transition:width .2s"></div></div>
+        <p class="text-[11px] text-slate-400 mt-1">파일을 올리는 동안 이 창을 닫거나 새로고침하지 마세요.</p>
+    </div>
     <div class="flex justify-end gap-2">
         <a href="{% if post %}{% url 'officer_detail' post.pk %}{% else %}{% url 'officer_list' %}{% endif %}" class="text-xs font-bold text-slate-500 px-4 py-2.5">취소</a>
         <button type="submit" class="text-xs font-bold px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">{% if post %}수정{% else %}올리기{% endif %}</button>
     </div>
 </form>
+<script>
+    (function () {   // 첨부가 있으면 진행률을 보여 주며 올린다. 일반 제출은 사이트 로딩창이 몇 초 뒤 사라져 업로드 중인데도 멈춘 것처럼 보였다
+        var form = document.getElementById('officer-form'), input = document.getElementById('officer-files-input');
+        var box = document.getElementById('officer-upload-progress'), bar = document.getElementById('officer-upload-bar');
+        var pct = document.getElementById('officer-upload-pct'), label = document.getElementById('officer-upload-label');
+        var button = form.querySelector('button[type="submit"]'), busy = false;
+        form.addEventListener('submit', function (e) {
+            if (!input.files.length) return;                 // 첨부가 없으면 평소처럼 제출한다
+            e.preventDefault();
+            if (busy) return;
+            busy = true; button.disabled = true; button.style.opacity = '.5';
+            box.classList.remove('hidden'); label.textContent = '올리는 중…';
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', form.action || location.href);
+            xhr.upload.onprogress = function (ev) {
+                if (!ev.lengthComputable) return;
+                var p = Math.round(ev.loaded / ev.total * 100);
+                bar.style.width = p + '%'; pct.textContent = p + '%';
+                if (p >= 100) label.textContent = '암호화해서 저장하는 중…';
+            };
+            var fail = function (msg) {
+                busy = false; button.disabled = false; button.style.opacity = '';
+                label.textContent = msg; bar.style.width = '0%'; pct.textContent = '';
+            };
+            xhr.onload = function () {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    if (xhr.responseURL && xhr.responseURL.split('#')[0] !== location.href.split('#')[0]) { location.href = xhr.responseURL; return; }
+                    document.open(); document.write(xhr.responseText); document.close();   // 입력 오류: 서버가 돌려준 폼(오류 문구 포함)을 그대로 보여 준다
+                    return;
+                }
+                fail(xhr.status === 413 ? '파일이 너무 커서 서버가 거절했어요. 나눠서 올려 주세요.' : '올리지 못했어요 (오류 ' + xhr.status + '). 잠시 뒤 다시 시도해 주세요.');
+            };
+            xhr.onerror = function () { fail('연결이 끊겨 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.'); };
+            xhr.send(new FormData(form));
+        });
+    })();
+</script>
 <script>
     (function () {   // 서버 한도를 넘는 파일은 올리기 전에 막아, 업로드가 끝없이 도는 일을 막는다
         var input = document.getElementById('officer-files-input'), err = document.getElementById('officer-files-error');
