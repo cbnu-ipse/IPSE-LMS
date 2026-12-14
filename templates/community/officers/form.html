@@ -50,7 +50,12 @@
             box.classList.remove('hidden'); label.textContent = '올리는 중…';
             var xhr = new XMLHttpRequest();
             xhr.open('POST', form.action || location.href);
+            var last = Date.now(), watch = setInterval(function () {   // 진행이 1분 넘게 멈추면 끊고 알린다 (서버가 요청을 거절하면 진행률이 멈춘 채 응답이 안 올 수 있다)
+                if (xhr.readyState === 4) { clearInterval(watch); return; }
+                if (Date.now() - last > 60000 && label.textContent === '올리는 중…') { clearInterval(watch); xhr.abort(); fail('업로드가 1분 넘게 멈춰 중단했어요. 파일 크기를 줄이거나 나눠서 올려 주세요.'); }
+            }, 5000);
             xhr.upload.onprogress = function (ev) {
+                last = Date.now();
                 if (!ev.lengthComputable) return;
                 var p = Math.round(ev.loaded / ev.total * 100);
                 bar.style.width = p + '%'; pct.textContent = p + '%';
