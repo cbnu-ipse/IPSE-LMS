@@ -164,3 +164,47 @@ class OfficerAttachmentTests(TestCase):
         files = [SimpleUploadedFile(f"f{i}.txt", b"x") for i in range(12)]
         self.client.post(reverse("officer_edit", args=[self.post.pk]), {"title": "T", "content": "C", "files": files})
         self.assertEqual(self.post.attachments.count(), 10)
+
+
+class OfficerVisibilityTests(TestCase):
+    def setUp(self):
+        self.president = make("pres", is_president=True)
+        self.vice = make("vice", is_vice_president=True)
+        self.exec = make("exec", is_executive=True)
+        self.author = make("author", is_executive=True)
+        self.top = OfficerPost.objects.create(title="TOP-ONLY", content="zzsecretword", author=self.author, visibility="top")
+        self.open = OfficerPost.objects.create(title="OPEN-POST", content="c", author=self.author)
+        self.comment = OfficerComment.objects.create(post=self.top, author=self.author, content="hi")
+        self.att = OfficerAttachment.objects.create(post=self.top, uploader=self.author, name="a.txt", stored="deadbeef", size=1)
+
+    def test_plain_executive_cannot_reach_top_post_anywhere(self):
+        self.client.force_login(self.exec)
+        self.assertNotContains(self.client.get(reverse("officer_list")), "TOP-ONLY")
+        self.assertContains(self.client.get(reverse("officer_list")), "OPEN-POST")
+        self.assertNotContains(self.client.get(reverse("officer_list"), {"q": "zzsecretword"}), "TOP-ONLY")
+        for method, url in (
+            ("get", reverse("officer_detail", args=[self.top.pk])),
+            ("get", reverse("officer_attachment_download", args=[self.top.pk, self.att.pk])),
+            ("post", reverse("officer_comment_add", args=[self.top.pk])),
+            ("post", reverse("officer_comment_delete", args=[self.top.pk, self.comment.pk])),
+            ("post", reverse("officer_attachment_delete", args=[self.top.pk, self.att.pk])),
+            ("post", reverse("officer_delete", args=[self.top.pk])),
+        ):
+            self.assertEqual(getattr(self.client, method)(url).status_code, 404, url)
+        self.assertEqual(OfficerComment.objects.filter(post=self.top).count(), 1)
+
+    def test_president_vice_and_author_can_open_it(self):
+        for u in (self.president, self.vice, self.author):
+            self.client.force_login(u)
+            self.assertEqual(self.client.get(reverse("officer_detail", args=[self.top.pk])).status_code, 200, u.username)
+            self.assertContains(self.client.get(reverse("officer_list")), "TOP-ONLY")
+
+    def test_author_sets_visibility_and_bad_value_falls_back(self):
+        self.client.force_login(self.author)
+        self.client.post(reverse("officer_create"), {"title": "N", "content": "c", "visibility": "top"})
+        self.assertEqual(OfficerPost.objects.get(title="N").visibility, "top")
+        self.client.post(reverse("officer_create"), {"title": "M", "content": "c", "visibility": "bogus"})
+        self.assertEqual(OfficerPost.objects.get(title="M").visibility, "all")
+        self.client.post(reverse("officer_edit", args=[self.open.pk]), {"title": "OPEN-POST", "content": "c", "visibility": "top"})
+        self.open.refresh_from_db()
+        self.assertEqual(self.open.visibility, "top")
