@@ -1,3 +1,4 @@
+from unittest import skip
 import asyncio
 import json
 from datetime import timedelta
@@ -148,6 +149,7 @@ class PokerNextHandSchedulingTestCase(TestCase):
         self.assertIsNone(table.turn_deadline)
 
 
+@skip("closed for legal reasons: game/closed.py")
 class HighLowGameTestCase(TestCase):
     """회귀 테스트: 하이로우 베팅/정산이 (포커와 공유하는) 칩 지갑 잔액과 어긋나지 않는지 확인 (money path 핵심 로직)."""
 

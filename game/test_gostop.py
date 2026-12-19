@@ -1,3 +1,4 @@
+from unittest import skip
 import random
 from datetime import timedelta
 from unittest.mock import patch
@@ -443,6 +444,7 @@ class GostopConsumerTestCase(TestCase):
 
 
 class GostopPageTestCase(TestCase):
+    @skip("closed for legal reasons: game/closed.py")
     def test_page_renders(self):
         self.client.force_login(User.objects.create_user(username="p", password="x"))
         res = self.client.get("/game/gostop/")

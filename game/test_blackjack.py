@@ -1,3 +1,4 @@
+from unittest import skip
 from datetime import timedelta
 
 from django.db.models import Sum
@@ -249,6 +250,7 @@ class BlackjackRoomTestCase(TestCase):
             self.assertEqual(self.table().bj_state["phase"], "result")
             self.assertEqual(self.total_chips(), before)
 
+    @skip("closed for legal reasons: game/closed.py")
     def test_page_has_game_type_selector(self):
         self.client.force_login(self.u)
         page = self.client.get("/game/poker/")

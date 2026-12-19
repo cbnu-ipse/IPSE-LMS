@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}운영 중단 | IPSE 놀이터{% endblock title %}
+{% block content %}
+<div class="max-w-md mx-auto my-24 px-6 text-center">
+    <div class="text-4xl text-slate-300 mb-4"><i class="fa-solid fa-lock"></i></div>
+    <h1 class="text-lg font-bold text-slate-800">운영이 중단된 게임입니다</h1>
+    <p class="text-sm text-slate-500 mt-2 leading-relaxed">{{ message }}</p>
+    <a href="{% url 'game_lobby' %}" class="inline-block mt-6 text-xs font-bold px-4 py-2.5 rounded-xl bg-slate-800 text-white">놀이터로 돌아가기</a>
+</div>
+{% endblock %}
