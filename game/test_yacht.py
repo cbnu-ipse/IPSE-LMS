@@ -1,3 +1,4 @@
+from unittest import skip
 import random
 from datetime import timedelta
 from unittest.mock import patch
@@ -228,6 +229,7 @@ class YachtRoomTestCase(TestCase):
         self.assertFalse(YachtRoom.objects.exists())
         self.assertEqual(self.total(), start)
 
+    @skip("closed for legal reasons: game/closed.py")
     def test_page_renders(self):
         self.client.force_login(self.a)
         res = self.client.get("/game/yacht/")
