@@ -32,39 +32,10 @@
                 <div class="gen-tabs" role="tablist">
                     <button type="button" class="gen-tab gen-tab--active" data-gen="1" role="tab" onclick="genSwitch(1)">I</button>
                     <button type="button" class="gen-tab" data-gen="2" role="tab" onclick="genSwitch(2)">II</button>
+                    <button type="button" class="gen-tab" data-gen="3" role="tab" onclick="genSwitch(3)">III</button>
                 </div>
                 <div id="catalog-container" data-gen-pane="1" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                     
-                    <!-- 학점 캡슐 슬롯머신 -->
-                    <a href="{% url 'slot_machine' %}" class="game-card">
-                        <!-- 썸네일 -->
-                        <div class="game-thumbnail slot">
-                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
-                            <div class="thumbnail-decor"></div>
-                            
-                            <div class="thumbnail-content">
-                                <i class="fa-solid fa-dice text-4xl drop-shadow-md" style="animation: bounce 2s infinite;"></i>
-                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-amber-200">IPSE SLOT</div>
-                            </div>
-                            <span class="game-badge playable">
-                                PLAYABLE
-                            </span>
-                        </div>
-                        <!-- 콘텐츠 정보 -->
-                        <div class="p-4 flex-grow flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-sm card-title">IPSE 슬롯머신</h4>
-                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                    매일 1회 무료로 참여가 가능하며, 자정에 횟수가 초기화됩니다.
-                                </p>
-                            </div>
-                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
-                                <span class="w-7 h-7 rounded-full bg-amber-50 card-play-btn flex items-center justify-center text-amber-600 text-xs transition">
-                                    <i class="fa-solid fa-play"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </a>
 
                     <!-- 2. 마지막 잎새 -->
                     <a href="{% url 'apple_game' %}" class="game-card">
@@ -170,109 +141,9 @@
                         </div>
                     </a>
 
-                    <!-- 6. 포커 -->
-                    <a href="{% url 'poker' %}" class="game-card">
-                        <div class="game-thumbnail poker">
-                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
-                            <div class="thumbnail-decor"></div>
-                            <div class="thumbnail-content">
-                                <i class="fa-solid fa-heart text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
-                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-rose-200">TEXAS HOLD'EM</div>
-                            </div>
-                            <span class="game-badge playable">PLAYABLE</span>
-                        </div>
-                        <div class="p-4 flex-grow flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-sm card-title">포커</h4>
-                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                    초보·중수·고수, 2·4·6인 방을 골라 칩을 걸고 즐기는 텍사스 홀덤.
-                                </p>
-                            </div>
-                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
-                                <span class="w-7 h-7 rounded-full bg-rose-50 card-play-btn flex items-center justify-center text-rose-600 text-xs transition">
-                                    <i class="fa-solid fa-play"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </a>
 
-                    <!-- 7. 하이로우 -->
-                    <a href="{% url 'highlow' %}" class="game-card">
-                        <div class="game-thumbnail highlow">
-                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
-                            <div class="thumbnail-decor"></div>
-                            <div class="thumbnail-content">
-                                <i class="fa-solid fa-layer-group text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
-                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-cyan-200">HI-LO</div>
-                            </div>
-                            <span class="game-badge playable">PLAYABLE</span>
-                        </div>
-                        <div class="p-4 flex-grow flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-sm card-title">하이로우</h4>
-                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                    낙엽을 걸고 다음 카드가 더 높을지 낮을지 맞히는 푸시유어럭 게임.
-                                </p>
-                            </div>
-                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
-                                <span class="w-7 h-7 rounded-full bg-cyan-50 card-play-btn flex items-center justify-center text-cyan-600 text-xs transition">
-                                    <i class="fa-solid fa-play"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </a>
 
-                    <!-- 8. 고스톱 -->
-                    <a href="{% url 'gostop' %}" class="game-card">
-                        <div class="game-thumbnail gostop">
-                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
-                            <div class="thumbnail-decor"></div>
-                            <div class="thumbnail-content">
-                                <i class="fa-solid fa-clone text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
-                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-red-200">GO-STOP</div>
-                            </div>
-                            <span class="game-badge playable">PLAYABLE</span>
-                        </div>
-                        <div class="p-4 flex-grow flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-sm card-title">고스톱</h4>
-                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                    칩을 걸고 즐기는 실시간 고스톱. 맞고(2인) 또는 고스톱(3인) 방을 만들어보세요.
-                                </p>
-                            </div>
-                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
-                                <span class="w-7 h-7 rounded-full bg-red-50 card-play-btn flex items-center justify-center text-red-600 text-xs transition">
-                                    <i class="fa-solid fa-play"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </a>
 
-                    <!-- 9. 요트 다이스 -->
-                    <a href="{% url 'yacht' %}" class="game-card">
-                        <div class="game-thumbnail yacht">
-                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
-                            <div class="thumbnail-decor"></div>
-                            <div class="thumbnail-content">
-                                <i class="fa-solid fa-dice text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
-                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-sky-200">YACHT</div>
-                            </div>
-                            <span class="game-badge playable">PLAYABLE</span>
-                        </div>
-                        <div class="p-4 flex-grow flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-sm card-title">요트 다이스</h4>
-                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                    참가비를 걸고 2~4명이 겨루는 주사위 게임. 1등이 판돈을 가져갑니다.
-                                </p>
-                            </div>
-                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
-                                <span class="w-7 h-7 rounded-full bg-sky-50 card-play-btn flex items-center justify-center text-sky-600 text-xs transition">
-                                    <i class="fa-solid fa-play"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </a>
 
                     <!-- 오목 -->
                     <a href="{% url 'gomoku' %}" class="game-card">
@@ -376,6 +247,143 @@
                         </div>
                     </a>
 
+                </div>
+                <div id="catalog-container-3" data-gen-pane="3" style="display:none">
+                    <div class="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed">
+                        <p class="font-bold text-slate-700 mb-1"><i class="fa-solid fa-lock mr-1"></i>운영 중단된 게임</p>
+                        칩·낙엽을 걸거나 우연으로 재화를 주는 게임은 게임산업법상 사행성 모사(청소년이용불가) 소지가 있어 운영을 중단했습니다.
+                        보유하던 칩은 모두 낙엽으로 환전되었어요 (1,000칩 = 1낙엽, 남은 칩은 올림).
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <!-- 학점 캡슐 슬롯머신 -->
+                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                        <!-- 썸네일 -->
+                        <div class="game-thumbnail slot">
+                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
+                            <div class="thumbnail-decor"></div>
+                            
+                            <div class="thumbnail-content">
+                                <i class="fa-solid fa-dice text-4xl drop-shadow-md" style="animation: bounce 2s infinite;"></i>
+                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-amber-200">IPSE SLOT</div>
+                            </div>
+                            <span class="game-badge closed">CLOSED</span>
+                        </div>
+                        <!-- 콘텐츠 정보 -->
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm card-title">IPSE 슬롯머신</h4>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    매일 1회 무료로 참여가 가능하며, 자정에 횟수가 초기화됩니다.
+                                </p>
+                            </div>
+                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
+                                <span class="w-7 h-7 rounded-full bg-amber-50 card-play-btn flex items-center justify-center text-amber-600 text-xs transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 6. 포커 -->
+                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                        <div class="game-thumbnail poker">
+                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
+                            <div class="thumbnail-decor"></div>
+                            <div class="thumbnail-content">
+                                <i class="fa-solid fa-heart text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
+                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-rose-200">TEXAS HOLD'EM</div>
+                            </div>
+                            <span class="game-badge closed">CLOSED</span>
+                        </div>
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm card-title">포커</h4>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    초보·중수·고수, 2·4·6인 방을 골라 칩을 걸고 즐기는 텍사스 홀덤.
+                                </p>
+                            </div>
+                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
+                                <span class="w-7 h-7 rounded-full bg-rose-50 card-play-btn flex items-center justify-center text-rose-600 text-xs transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 7. 하이로우 -->
+                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                        <div class="game-thumbnail highlow">
+                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
+                            <div class="thumbnail-decor"></div>
+                            <div class="thumbnail-content">
+                                <i class="fa-solid fa-layer-group text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
+                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-cyan-200">HI-LO</div>
+                            </div>
+                            <span class="game-badge closed">CLOSED</span>
+                        </div>
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm card-title">하이로우</h4>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    낙엽을 걸고 다음 카드가 더 높을지 낮을지 맞히는 푸시유어럭 게임.
+                                </p>
+                            </div>
+                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
+                                <span class="w-7 h-7 rounded-full bg-cyan-50 card-play-btn flex items-center justify-center text-cyan-600 text-xs transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 8. 고스톱 -->
+                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                        <div class="game-thumbnail gostop">
+                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
+                            <div class="thumbnail-decor"></div>
+                            <div class="thumbnail-content">
+                                <i class="fa-solid fa-clone text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
+                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-red-200">GO-STOP</div>
+                            </div>
+                            <span class="game-badge closed">CLOSED</span>
+                        </div>
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm card-title">고스톱</h4>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    칩을 걸고 즐기는 실시간 고스톱. 맞고(2인) 또는 고스톱(3인) 방을 만들어보세요.
+                                </p>
+                            </div>
+                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
+                                <span class="w-7 h-7 rounded-full bg-red-50 card-play-btn flex items-center justify-center text-red-600 text-xs transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 9. 요트 다이스 -->
+                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                        <div class="game-thumbnail yacht">
+                            <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
+                            <div class="thumbnail-decor"></div>
+                            <div class="thumbnail-content">
+                                <i class="fa-solid fa-dice text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
+                                <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-sky-200">YACHT</div>
+                            </div>
+                            <span class="game-badge closed">CLOSED</span>
+                        </div>
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm card-title">요트 다이스</h4>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    참가비를 걸고 2~4명이 겨루는 주사위 게임. 1등이 판돈을 가져갑니다.
+                                </p>
+                            </div>
+                            <div class="flex items-center justify-end border-t border-slate-100 pt-3 mt-3">
+                                <span class="w-7 h-7 rounded-full bg-sky-50 card-play-btn flex items-center justify-center text-sky-600 text-xs transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
                 </div>
 
             </div>
@@ -519,6 +527,9 @@
 .gen-tab { min-width: 48px; padding: 4px 14px 6px; margin-bottom: -2px; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 700; font-size: 14px; letter-spacing: .05em; color: #4b5563; transition: color .15s, border-color .15s; }
 .gen-tab:hover { color: #0b3a7a; }
 .gen-tab--active { color: #0b3a7a; border-bottom-color: #0b3a7a; }
+.game-card--closed { cursor: not-allowed; filter: grayscale(1); opacity: .6; }
+.game-card--closed:hover { transform: none !important; box-shadow: none !important; }
+.game-badge.closed { background: #475569; color: #fff; }
 .game-badge.playable {
     background-color: #10b981;
 }
@@ -818,7 +829,7 @@ function genSwitch(n) {
     document.querySelectorAll('.gen-tab').forEach(function (b) { b.classList.toggle('gen-tab--active', b.dataset.gen === String(n)); });
     try { localStorage.setItem('lobbyGen', String(n)); } catch (e) {}
 }
-try { var g = localStorage.getItem('lobbyGen'); if (g === '2') genSwitch(2); } catch (e) {}
+try { var g = localStorage.getItem('lobbyGen'); if (g === '2' || g === '3') genSwitch(Number(g)); } catch (e) {}
 function gspSwitch(btn, paneId) {
     const panel = btn.closest('.game-side-panel');
     panel.querySelectorAll('.gsp-tab').forEach(b => b.classList.remove('gsp-tab--active'));

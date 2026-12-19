@@ -113,7 +113,7 @@ class GameInviteTestCase(TestCase):
         self.assertIn("맞고", n.message)
 
     def test_pages_render_with_friends_panel(self):
-        for path in ("/game/", "/game/gostop/", "/game/yacht/", "/game/poker/", "/game/apple-game/"):
+        for path in ("/game/", "/game/apple-game/"):
             res = self.client.get(path)
             if res.status_code == 404:
                 continue

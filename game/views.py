@@ -470,11 +470,12 @@ def yacht_view(request):
 @login_required
 def game_ranking_view(request):
     """게임 서브도메인 전용 랭킹 페이지."""
-    board = request.GET.get("board", "slot_game").strip()
+    board = request.GET.get("board", "apple_game").strip()
     season_number = request.GET.get("season", "").strip()
 
-    if board not in {"slot_game", "apple_game", "memory_match", "number_speed", "pattern_recall", "gomoku", "janggi"}:
-        board = "slot_game"
+    # slot machine is closed (game/closed.py), so its board is no longer offered
+    if board not in {"apple_game", "memory_match", "number_speed", "pattern_recall", "gomoku", "janggi"}:
+        board = "apple_game"
 
     BOARD_LABELS = {
         "slot_game": "슬롯머신 랭킹",

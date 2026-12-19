@@ -1,12 +1,13 @@
 from django.urls import path
 from django.conf import settings
 from . import views
+from .closed import closed_game
 
 urlpatterns = [
     path("", views.lobby_view, name="game_lobby"),
-    path("slot-machine/", views.slot_machine_view, name="slot_machine"),
-    path("slot/status/", views.slot_status, name="slot_status"),
-    path("slot/spin/", views.slot_spin, name="slot_spin"),
+    path("slot-machine/", closed_game(views.slot_machine_view), name="slot_machine"),
+    path("slot/status/", closed_game(views.slot_status), name="slot_status"),
+    path("slot/spin/", closed_game(views.slot_spin), name="slot_spin"),
     path("apple-game/", views.apple_game_view, name="apple_game"),
     path("apple-game/score/", views.save_apple_score, name="apple_game_score"),
     path("apple-game/ranking/", views.apple_game_ranking, name="apple_game_ranking"),
@@ -19,9 +20,9 @@ urlpatterns = [
     path("pattern-recall/", views.pattern_recall_view, name="pattern_recall"),
     path("pattern-recall/score/", views.save_pattern_recall_score, name="pattern_recall_score"),
     path("pattern-recall/ranking/", views.pattern_recall_ranking, name="pattern_recall_ranking"),
-    path("poker/", views.poker_view, name="poker"),
-    path("gostop/", views.gostop_view, name="gostop"),
-    path("yacht/", views.yacht_view, name="yacht"),
+    path("poker/", closed_game(views.poker_view), name="poker"),
+    path("gostop/", closed_game(views.gostop_view), name="gostop"),
+    path("yacht/", closed_game(views.yacht_view), name="yacht"),
     path("gomoku/", views.gomoku_view, name="gomoku"),
     path("janggi/", views.janggi_view, name="janggi"),
     path("cops/", views.untitled_view, name="cops_robbers"),
@@ -30,19 +31,19 @@ urlpatterns = [
     path("trick-or-treat/start/", views.trick_or_treat_start, name="trick_or_treat_start"),
     path("trick-or-treat/submit/", views.trick_or_treat_submit, name="trick_or_treat_submit"),
     path("trick-or-treat/exchange/", views.trick_or_treat_exchange, name="trick_or_treat_exchange"),
-    path("highlow/", views.highlow_view, name="highlow"),
-    path("highlow/start/", views.highlow_start, name="highlow_start"),
-    path("highlow/guess/", views.highlow_guess, name="highlow_guess"),
-    path("highlow/cashout/", views.highlow_cashout, name="highlow_cashout"),
-    path("highlow/buy-chips/", views.highlow_buy_chips, name="highlow_buy_chips"),
-    path("highlow/cash-out-chips/", views.highlow_cash_out_chips, name="highlow_cash_out_chips"),
-    path("slot/ranking/", views.slot_ranking, name="slot_ranking"),
+    path("highlow/", closed_game(views.highlow_view), name="highlow"),
+    path("highlow/start/", closed_game(views.highlow_start), name="highlow_start"),
+    path("highlow/guess/", closed_game(views.highlow_guess), name="highlow_guess"),
+    path("highlow/cashout/", closed_game(views.highlow_cashout), name="highlow_cashout"),
+    path("highlow/buy-chips/", closed_game(views.highlow_buy_chips), name="highlow_buy_chips"),
+    path("highlow/cash-out-chips/", closed_game(views.highlow_cash_out_chips), name="highlow_cash_out_chips"),
+    path("slot/ranking/", closed_game(views.slot_ranking), name="slot_ranking"),
     path("ranking/", views.game_ranking_view, name="game_ranking"),
     path("season-reward/dismiss/", views.dismiss_season_reward, name="season_reward_dismiss"),
 ]
 
 if settings.DEBUG:
     urlpatterns += [
-        path("slot/debug-spin/", views.slot_debug_spin, name="slot_debug_spin"),
+        path("slot/debug-spin/", closed_game(views.slot_debug_spin), name="slot_debug_spin"),
         path("season-reward/debug/", views.season_reward_debug, name="season_reward_debug"),
     ]
