@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}회원 정보 | IPSE{% endblock title %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-5">
+    {% include 'accounts/president/_nav.html' %}
+    {% include 'snippets/messages.html' %}
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="text-base font-bold text-slate-800">{{ member.display_author }} <span class="text-xs font-normal text-slate-400">{{ member.username }}</span></h2>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 text-sm">
+            <dt class="text-slate-400">이름</dt><dd class="text-slate-700">{{ member.last_name|default:"" }}{{ member.first_name|default:"" }}</dd>
+            <dt class="text-slate-400">이메일</dt><dd class="text-slate-700" style="overflow-wrap:anywhere">{{ member.email|default:"-" }}</dd>
+            <dt class="text-slate-400">전화</dt><dd class="text-slate-700">{{ member.phone|default:"-" }}</dd>
+            <dt class="text-slate-400">직책</dt><dd class="text-slate-700">{{ member.get_user_role }}</dd>
+            <dt class="text-slate-400">낙엽 / 크레딧</dt><dd class="text-slate-700">{{ member.leaves }} / {{ member.credits }}</dd>
+            <dt class="text-slate-400">가입일</dt><dd class="text-slate-700">{{ member.date_joined|date:"Y-m-d H:i" }}</dd>
+            <dt class="text-slate-400">인증 서류</dt><dd>{% if student.verification_document %}<a href="{{ student.verification_document.url }}" target="_blank" rel="noopener" class="text-emerald-700 font-bold hover:underline">서류 보기</a>{% else %}<span class="text-slate-400">없음</span>{% endif %}</dd>
+        </dl>
+    </section>
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-slate-800">상태</h2>
+        {% if locked %}<p class="text-xs text-amber-700 mt-2">관리자·회장 계정은 여기서 바꿀 수 없습니다.</p>{% endif %}
+        <ul id="member-toggles" class="mt-2 divide-y divide-slate-100">
+            {% for key, label, on in toggles %}
+            <li class="flex items-center justify-between py-2">
+                <span class="text-sm text-slate-700">{{ label }} <b class="text-xs ml-1 {% if on %}text-emerald-700{% else %}text-slate-400{% endif %}">{% if on %}예{% else %}아니요{% endif %}</b></span>
+                {% if not locked %}
+                <form method="post" action="{% url 'president_member_set' member.pk %}">
+                    {% csrf_token %}<input type="hidden" name="field" value="{{ key }}"><input type="hidden" name="value" value="{% if on %}0{% else %}1{% endif %}">
+                    <button type="submit" class="text-xs font-bold px-3 py-1.5 rounded-lg border {% if on %}border-rose-200 text-rose-600{% else %}border-emerald-200 text-emerald-700{% endif %}">{% if on %}해제{% else %}설정{% endif %}</button>
+                </form>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="text-[11px] text-slate-400 mt-2">부회장·임원진 임명은 <a href="{% url 'president_page' %}" class="underline">운영·직책</a>에서 합니다.</p>
+    </section>
+    {% if member.pk != request.user.pk and member.is_active %}
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-slate-800">낙엽·크레딧 지급</h2>
+        <form method="post" action="{% url 'president_member_grant' member.pk %}" class="flex flex-wrap gap-2 mt-3">
+            {% csrf_token %}
+            <select name="currency" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">{% for value, label in currencies %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+            <input type="number" name="amount" min="1" required placeholder="수량" class="w-28 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <input type="text" name="reason" maxlength="100" placeholder="사유 (선택)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <button type="submit" class="text-xs font-bold px-4 py-2 rounded-xl bg-emerald-600 text-white">지급</button>
+        </form>
+    </section>
+    {% endif %}
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-slate-800">최근 낙엽 내역</h2>
+        <ul class="mt-2 divide-y divide-slate-100">
+            {% for t in transactions %}
+            <li class="flex justify-between gap-3 py-2 text-sm"><span class="text-slate-600 min-w-0 truncate">{{ t.description|default:t.transaction_type }}</span><span class="shrink-0"><b class="{% if t.amount < 0 %}text-rose-600{% else %}text-emerald-700{% endif %}">{{ t.amount }}</b> <span class="text-[11px] text-slate-400">{{ t.created_at|date:"m-d H:i" }}</span></span></li>
+            {% empty %}<li class="py-2 text-xs text-slate-400">내역이 없습니다.</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

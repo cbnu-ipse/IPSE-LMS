@@ -11,6 +11,8 @@ from django.contrib.auth.views import redirect_to_login
 from django.http import Http404
 from django.views.decorators.cache import never_cache
 
+from accounts.presidency import finalize_due_transfers
+
 
 def is_officer(user):
     return bool(getattr(user, "is_authenticated", False) and (user.is_president or user.is_vice_president or user.is_executive))
@@ -28,6 +30,8 @@ def officer_required(view):
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
             return redirect_to_login(request.get_full_path())
+        if finalize_due_transfers():          # 유예기간이 끝난 전회장의 권한을 바로 거둔다
+            request.user.refresh_from_db()
         if not is_officer(request.user):
             raise Http404("페이지를 찾을 수 없습니다.")
         response = view(request, *args, **kwargs)

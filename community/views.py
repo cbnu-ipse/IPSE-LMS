@@ -24,7 +24,7 @@ from .models import (
     Survey, SurveyQuestion, SurveyQuestionChoice, SurveyResponse, SurveyAnswer, SurveyComment,
     RecruitmentForm, RecruitmentApplication,
     CommunityPost, CommunityComment, GatheringEvent, GatheringComment, CommunityPostLike, CommunityPostDislike, CommunityCommentLike, CommunityCommentDislike,
-    CommunityPostAttachment, Guestbook
+    CommunityPostAttachment, Guestbook, CommunityBoard
 )
 
 
@@ -1373,8 +1373,11 @@ def community_home(request):
     base_posts = posts_qs.filter(is_notice=False)
     pinned_notices = []
     active_surveys = []
+    custom_board = CommunityBoard.find(board)
 
-    if board == 'free':
+    if custom_board:
+        posts = base_posts.filter(category=custom_board.key)
+    elif board == 'free':
         posts = base_posts.filter(category='free')
     elif board == 'feedback':
         posts = base_posts.filter(category='feedback')
@@ -1429,6 +1432,7 @@ def community_home(request):
         'pinned_notices': pinned_notices,
         'hot_posts': hot_posts[:3],
         'board': board,
+        'custom_board': custom_board,
         'search_query': search_query,
         'active_surveys': active_surveys,
     })
@@ -1588,7 +1592,7 @@ def post_create(request):
     raw_category = request.GET.get('category') or request.GET.get('board') or 'free'
     is_notice_param = raw_category == 'notice' or request.GET.get('notice') == '1'
     initial_category = raw_category
-    if initial_category not in ['free', 'feedback', 'ai', 'algorithm', 'hackathon']:
+    if initial_category not in CommunityBoard.writable_categories():
         initial_category = 'free'
 
     if request.method == 'POST':
@@ -1596,7 +1600,7 @@ def post_create(request):
         content = request.POST.get('content', '').strip()
         category = request.POST.get('category', 'free')
         survey_data = request.POST.get('survey_data', '').strip()
-        if category not in ['free', 'feedback', 'ai', 'algorithm', 'hackathon']:
+        if category not in CommunityBoard.writable_categories():
             category = 'free'
 
         if not title or not content:
@@ -1681,7 +1685,7 @@ def post_edit(request, post_id):
         content = request.POST.get('content', '').strip()
         category = request.POST.get('category', 'free')
         survey_data = request.POST.get('survey_data', '').strip()
-        if category not in ['free', 'feedback', 'ai', 'algorithm', 'hackathon']:
+        if category not in CommunityBoard.writable_categories():
             category = 'free'
 
         if not title or not content:

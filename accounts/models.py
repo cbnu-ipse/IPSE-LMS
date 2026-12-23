@@ -55,6 +55,8 @@ class User(AbstractUser):
     is_president = models.BooleanField(default=False, verbose_name="회장")
     is_vice_president = models.BooleanField(default=False, verbose_name="부회장")
     is_executive = models.BooleanField(default=False, verbose_name="임원진")
+    # 회장 위임 유예기간의 구분 (accounts/presidency.py): "outgoing"=전회장, "incoming"=차회장, ""=해당 없음
+    president_handover = models.CharField(max_length=8, blank=True, default="", verbose_name="회장 위임 상태")
     leaves = models.PositiveIntegerField(default=0, verbose_name="낙엽")
     # 할로윈 이벤트 전용 재화 (accounts/treats.py). 낙엽과 별개, 이벤트가 끝난 뒤에만 낙엽으로 환전
     treats = models.PositiveIntegerField(default=0, verbose_name="사탕")
@@ -138,12 +140,17 @@ class User(AbstractUser):
         return self.username
 
     @property
+    def president_title(self):
+        """회장 호칭. 위임 유예기간에는 전회장/차회장으로 나뉜다."""
+        return {"outgoing": "전회장", "incoming": "차회장"}.get(self.president_handover, "회장")
+
+    @property
     def get_user_role(self):
         """사이트에서 표시할 역할 문자열을 반환합니다."""
         if self.is_superuser:
             return "관리자"
         elif self.is_president:
-            return "회장"
+            return self.president_title
         elif self.is_vice_president:
             return "부회장"
         elif self.is_executive or self.is_lecturer:
@@ -156,7 +163,7 @@ class User(AbstractUser):
     def role_badge_label(self):
         """커뮤니티/랭킹 등에 노출할 역할 뱃지 텍스트를 반환합니다."""
         if self.is_president:
-            return "회장"
+            return self.president_title
         elif self.is_vice_president:
             return "부회장"
         elif self.is_executive or self.is_lecturer:
@@ -213,7 +220,7 @@ class User(AbstractUser):
         from django.utils.safestring import mark_safe
         badges = [GRADUATE_BADGE_HTML] if self.is_graduate else []
         if self.is_president:
-            badges.append('<i class="fa-solid fa-crown text-yellow-500" title="회장" style="margin-left: 2px; margin-right: 2px;"></i>')
+            badges.append('<i class="fa-solid fa-crown text-yellow-500" title="' + self.president_title + '" style="margin-left: 2px; margin-right: 2px;"></i>')
         elif self.is_vice_president:
             badges.append('<i class="fa-solid fa-crown text-slate-400" title="부회장" style="margin-left: 2px; margin-right: 2px;"></i>')
         elif self.is_executive or self.is_lecturer:
@@ -676,3 +683,27 @@ class TrustEvent(models.Model):
 
     def __str__(self):
         return f"{self.user_id} {self.delta:+d} → {self.score_after} ({self.reason})"
+
+
+class PresidencyTransfer(models.Model):
+    """회장 직책 위임 한 건. 유예기간(ends_at까지) 동안 전회장·차회장 둘 다 회장 권한을 가진다 (accounts/presidency.py)."""
+
+    STATUS_CHOICES = [("active", "유예기간"), ("completed", "위임 완료"), ("cancelled", "취소")]
+
+    outgoing = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                                 related_name="presidency_given", verbose_name="전회장")
+    incoming = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                                 related_name="presidency_received", verbose_name="차회장")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="active")
+    previous_officers = models.JSONField(default=dict, blank=True, verbose_name="위임 직전 부회장·임원진")
+    started_at = models.DateTimeField(auto_now_add=True)
+    ends_at = models.DateTimeField(verbose_name="유예기간 종료")
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["status"], condition=models.Q(status="active"), name="one_active_presidency_transfer"),
+        ]
+        verbose_name = "회장 위임"
+        verbose_name_plural = "회장 위임 목록"

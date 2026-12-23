@@ -1,10 +1,11 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n community_boards %}
 
 {% block content %}
 <section class="max-w-7xl mx-auto px-6 py-10">
     <div class="space-y-6 md:space-y-8">
         {% block community_banner %}{% endblock %}
+        {% community_boards as custom_boards %}
 
         {% include 'snippets/messages.html' %}
 
@@ -23,6 +24,7 @@
                             {% elif board == 'ai' %}AI 게시판
                             {% elif board == 'algorithm' %}알고리즘 게시판
                             {% elif board == 'hackathon' %}해커톤 게시판
+                            {% elif custom_board %}{{ custom_board.name }}
                             {% else %}전체글보기
                             {% endif %}
                         {% endwith %}
@@ -66,6 +68,7 @@
             <ul class="divide-y divide-slate-50">
                 <li><a href="{% url 'community_home' %}?board=free" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if cur_url == 'community_home' and cur_board == 'free' %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-regular fa-comments w-4 text-slate-400"></i>자유게시판</a></li>
                 <li><a href="{% url 'community_home' %}?board=feedback" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if cur_url == 'community_home' and cur_board == 'feedback' %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-regular fa-clipboard w-4 text-slate-400"></i>피드백 게시판</a></li>
+                {% for b in custom_boards %}<li><a href="{% url 'community_home' %}?board={{ b.key }}" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if cur_url == 'community_home' and cur_board == b.key %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-regular fa-comment-dots w-4 text-slate-400"></i>{{ b.name }}</a></li>{% endfor %}
                 <li><a href="{% url 'guestbook' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if cur_url == 'guestbook' %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-solid fa-feather-pointed w-4 text-emerald-400"></i>방명록<span class="ml-auto text-[10px] font-bold text-amber-500 flex items-center gap-0.5"><i class="fa-solid fa-leaf text-amber-400"></i>+1</span></a></li>
             </ul>
             {% if user.is_president or user.is_vice_president or user.is_executive %}
@@ -74,6 +77,7 @@
             </div>
             <ul class="divide-y divide-slate-50">
                 <li><a href="{% url 'officer_list' %}" id="officer-menu-pc" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold {% if request.resolver_match.url_name|slice:':7' == 'officer' %}text-emerald-700 bg-emerald-50{% else %}text-slate-600{% endif %}"><i class="fa-solid fa-lock w-4 text-slate-400"></i>인수인계</a></li>
+                {% if user.is_president %}<li><a href="{% url 'president_page' %}" id="president-menu-mobile" class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-600"><i class="fa-solid fa-crown w-4 text-yellow-500"></i>회장 전용</a></li>{% endif %}
             </ul>
             {% endif %}
             {% endwith %}
@@ -192,6 +196,13 @@
                                     <span class="flex items-center gap-2"><i class="fa-regular fa-clipboard text-slate-400 w-4"></i>피드백 게시판</span>
                                 </a>
                             </li>
+                            {% for b in custom_boards %}
+                            <li>
+                                <a href="{% url 'community_home' %}?board={{ b.key }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition {% if cur_url == 'community_home' and cur_board == b.key %}bg-emerald-50 text-emerald-700 font-bold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                                    <span class="flex items-center gap-2"><i class="fa-regular fa-comment-dots text-slate-400 w-4"></i>{{ b.name }}</span>
+                                </a>
+                            </li>
+                            {% endfor %}
                             <li>
                                 <a href="{% url 'guestbook' %}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition {% if cur_url == 'guestbook' %}bg-emerald-50 text-emerald-700 font-bold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
                                     <span class="flex items-center gap-2"><i class="fa-solid fa-feather-pointed text-emerald-400 w-4"></i>방명록</span>
@@ -205,7 +216,7 @@
                     <div class="border-t border-slate-100"></div>
                     <div>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 mb-1.5">임원진 전용</p>
-                        <ul class="space-y-0.5"><li><a href="{% url 'officer_list' %}" id="officer-menu-mobile" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-50"><span class="flex items-center gap-2"><i class="fa-solid fa-lock text-slate-400 w-4"></i>인수인계</span></a></li></ul>
+                        <ul class="space-y-0.5"><li><a href="{% url 'officer_list' %}" id="officer-menu-mobile" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-50"><span class="flex items-center gap-2"><i class="fa-solid fa-lock text-slate-400 w-4"></i>인수인계</span></a></li>{% if user.is_president %}<li><a href="{% url 'president_page' %}" id="president-menu-pc" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-50"><span class="flex items-center gap-2"><i class="fa-solid fa-crown text-yellow-500 w-4"></i>회장 전용</span></a></li>{% endif %}</ul>
                     </div>
                     {% endif %}
                     <div class="border-t border-slate-100"></div>

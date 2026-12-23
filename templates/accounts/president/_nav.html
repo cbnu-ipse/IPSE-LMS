@@ -1,0 +1,13 @@
+{% with url=request.resolver_match.url_name %}
+<div>
+    <h1 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-crown text-yellow-500 mr-2"></i>회장 전용</h1>
+    <nav id="president-tabs" class="flex flex-wrap gap-2 mt-3 text-xs font-bold">
+        <a href="{% url 'president_page' %}" class="px-3 py-2 rounded-xl border {% if url == 'president_page' %}bg-slate-800 text-white border-slate-800{% else %}bg-white text-slate-600 border-slate-200{% endif %}">운영·직책</a>
+        <a href="{% url 'president_members' %}" class="px-3 py-2 rounded-xl border {% if url == 'president_members' or url == 'president_member' %}bg-slate-800 text-white border-slate-800{% else %}bg-white text-slate-600 border-slate-200{% endif %}">회원 관리</a>
+        <a href="{% url 'president_posts' %}" class="px-3 py-2 rounded-xl border {% if url == 'president_posts' %}bg-slate-800 text-white border-slate-800{% else %}bg-white text-slate-600 border-slate-200{% endif %}">게시글 관리</a>
+        <a href="{% url 'president_codes' %}" class="px-3 py-2 rounded-xl border {% if url == 'president_codes' %}bg-slate-800 text-white border-slate-800{% else %}bg-white text-slate-600 border-slate-200{% endif %}">보상 코드</a>
+        <a href="{% url 'graduation_requests' %}" class="px-3 py-2 rounded-xl border bg-white text-slate-600 border-slate-200">졸업 신청</a>
+        <a href="{% url 'officer_list' %}" class="px-3 py-2 rounded-xl border bg-white text-slate-600 border-slate-200">인수인계</a>
+    </nav>
+</div>
+{% endwith %}

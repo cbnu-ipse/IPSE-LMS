@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}게시글 관리 | IPSE{% endblock title %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-5">
+    {% include 'accounts/president/_nav.html' %}
+    {% include 'snippets/messages.html' %}
+    <form method="get" class="flex gap-2">
+        <input type="text" name="q" value="{{ query }}" placeholder="제목·내용 검색" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+        <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-slate-800 text-white">검색</button>
+    </form>
+    <div id="post-list" class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+        {% for p in page %}
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <a href="{% url 'post_detail' p.pk %}" class="min-w-0 flex-1">
+                <span class="block text-sm font-bold text-slate-800 truncate">{% if p.is_notice %}<span class="text-emerald-700">[공지{% if p.is_pinned %}·고정{% endif %}]</span> {% endif %}{{ p.title }}</span>
+                <span class="block text-[11px] text-slate-400">{{ p.get_category_display }} · {{ p.display_author }} · {{ p.created_at|date:"Y-m-d H:i" }}</span>
+            </a>
+            <form method="post" action="{% url 'president_post_action' p.pk %}" class="flex gap-1 shrink-0">
+                {% csrf_token %}
+                <button type="submit" name="action" value="notice" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600">{% if p.is_notice %}공지 해제{% else %}공지{% endif %}</button>
+                {% if p.is_notice %}<button type="submit" name="action" value="pin" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600">{% if p.is_pinned %}고정 해제{% else %}고정{% endif %}</button>{% endif %}
+                <button type="submit" name="action" value="delete" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600" onclick="return confirm('이 게시글을 삭제할까요? 되돌릴 수 없습니다.');">삭제</button>
+            </form>
+        </div>
+        {% empty %}<p class="text-sm text-slate-400 text-center py-10">게시글이 없습니다.</p>{% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+    <div class="flex justify-center gap-2 text-xs font-bold">
+        {% if page.has_previous %}<a class="px-3 py-2 rounded-lg bg-white border border-slate-200" href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">이전</a>{% endif %}
+        <span class="px-3 py-2 text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="px-3 py-2 rounded-lg bg-white border border-slate-200" href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">다음</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
