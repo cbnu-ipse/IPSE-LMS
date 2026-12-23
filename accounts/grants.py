@@ -1,7 +1,7 @@
 """
 권한이 있는 사람이 홈페이지에서 회원에게 재화(낙엽·크레딧)를 지급한다.
 
-- 지급 권한: 관리자 계정이거나 Django 권한 accounts.grant_currency를 가진 사람 (관리자 화면의 사용자/그룹에서 부여).
+- 지급 권한: 관리자 계정·회장이거나 Django 권한 accounts.grant_currency를 가진 사람 (관리자 화면의 사용자/그룹에서 부여).
 - 한 번에 지급할 수 있는 양에 상한이 있다 (settings.CURRENCY_GRANT_MAX). 자기 자신에게는 지급할 수 없다.
 - 지급은 잔액 변경(낙엽·크레딧 원장)과 지급 기록(CurrencyGrant)을 한 트랜잭션으로 처리하고, 받은 사람에게 알림을 보낸다.
   받은 사람이 접속하면 확인 창이 한 번 뜬다 (templates/base.html).
@@ -23,7 +23,7 @@ class GrantError(ValueError):
 
 
 def can_grant(user):
-    return bool(getattr(user, "is_authenticated", False) and user.is_active and (user.is_superuser or user.has_perm(PERMISSION)))
+    return bool(getattr(user, "is_authenticated", False) and user.is_active and (user.is_superuser or user.is_president or user.has_perm(PERMISSION)))
 
 
 def search_recipients(query, limit=8):

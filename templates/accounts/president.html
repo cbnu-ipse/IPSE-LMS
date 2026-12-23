@@ -2,10 +2,7 @@
 {% block title %}회장 전용 | IPSE{% endblock title %}
 {% block content %}
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-    <div>
-        <h1 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-crown text-yellow-500 mr-2"></i>회장 전용</h1>
-        <p class="text-xs text-slate-500 mt-1">게시판 신설, 부회장·임원진 임명, 회장 직책 위임을 할 수 있습니다.</p>
-    </div>
+    {% include 'accounts/president/_nav.html' %}
     {% include 'snippets/messages.html' %}
 
     {% if transfer %}

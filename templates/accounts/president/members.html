@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}회원 관리 | IPSE{% endblock title %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-5">
+    {% include 'accounts/president/_nav.html' %}
+    {% include 'snippets/messages.html' %}
+    <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+        {% for key, label, count in tabs %}
+        <a href="?filter={{ key }}{% if query %}&q={{ query|urlencode }}{% endif %}" class="px-3 py-1.5 rounded-full border {% if current == key %}bg-emerald-600 text-white border-emerald-600{% else %}bg-white text-slate-600 border-slate-200{% endif %}">{{ label }} {{ count }}</a>
+        {% endfor %}
+    </div>
+    <form method="get" class="flex gap-2">
+        <input type="hidden" name="filter" value="{{ current }}">
+        <input type="text" name="q" value="{{ query }}" placeholder="학번·이름·닉네임 검색" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+        <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-slate-800 text-white">검색</button>
+    </form>
+    <div id="member-list" class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+        {% for m in page %}
+        <a href="{% url 'president_member' m.pk %}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+            <span class="min-w-0">
+                <span class="block text-sm font-bold text-slate-800 truncate">{{ m.display_author }} <span class="font-normal text-xs text-slate-400">{{ m.username }}</span></span>
+                <span class="block text-[11px] text-slate-400">가입 {{ m.date_joined|date:"Y-m-d" }} · 최근 로그인 {{ m.last_login|date:"Y-m-d"|default:"없음" }}</span>
+            </span>
+            <span class="flex flex-wrap justify-end gap-1 text-[10px] font-bold shrink-0">
+                {% if m.is_president or m.is_vice_president or m.is_executive %}<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">{{ m.role_badge_label }}</span>{% endif %}
+                {% if m.is_lecturer %}<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">강사</span>{% endif %}
+                {% if m.is_student %}<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">동아리원</span>{% endif %}
+                {% if m.is_graduate %}<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">졸업생</span>{% endif %}
+                {% if not m.is_active %}<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">비활성</span>{% endif %}
+            </span>
+        </a>
+        {% empty %}<p class="text-sm text-slate-400 text-center py-10">해당하는 회원이 없습니다.</p>{% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+    <div class="flex justify-center gap-2 text-xs font-bold">
+        {% if page.has_previous %}<a class="px-3 py-2 rounded-lg bg-white border border-slate-200" href="?filter={{ current }}&q={{ query|urlencode }}&page={{ page.previous_page_number }}">이전</a>{% endif %}
+        <span class="px-3 py-2 text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="px-3 py-2 rounded-lg bg-white border border-slate-200" href="?filter={{ current }}&q={{ query|urlencode }}&page={{ page.next_page_number }}">다음</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

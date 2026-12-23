@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}보상 코드 | IPSE{% endblock title %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-5">
+    {% include 'accounts/president/_nav.html' %}
+    {% include 'snippets/messages.html' %}
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-slate-800">보상 코드 만들기</h2>
+        <form method="post" class="flex flex-wrap gap-2 mt-3">
+            {% csrf_token %}
+            <input type="text" name="code" maxlength="50" required placeholder="코드" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <select name="reward_type" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">{% for value, label in rewards %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+            <input type="number" name="amount" min="1" max="{{ amount_max }}" required placeholder="수량" class="w-28 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <button type="submit" class="text-xs font-bold px-4 py-2 rounded-xl bg-emerald-600 text-white">만들기</button>
+        </form>
+    </section>
+    <div id="code-list" class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+        {% for c in codes %}
+        <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <span class="text-sm text-slate-700 min-w-0 truncate"><b>{{ c.code }}</b> <span class="text-xs text-slate-400">{{ c.get_reward_type_display }} {{ c.amount }}개 · 사용 {{ c.used }}명</span></span>
+            <form method="post" action="{% url 'president_code_toggle' c.pk %}">{% csrf_token %}<button type="submit" class="text-xs font-bold px-3 py-1.5 rounded-lg border {% if c.is_active %}border-emerald-200 text-emerald-700{% else %}border-slate-200 text-slate-400{% endif %}">{% if c.is_active %}사용 중 (끄기){% else %}꺼짐 (켜기){% endif %}</button></form>
+        </div>
+        {% empty %}<p class="text-sm text-slate-400 text-center py-10">만든 코드가 없습니다.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}
