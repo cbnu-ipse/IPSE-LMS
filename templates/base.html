@@ -357,6 +357,7 @@
                             </div>
                             <div class="py-1.5 text-sm font-medium text-slate-700">
                                 <a href="{% url 'profile' %}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 transition"><i class="fa-solid fa-user w-4 text-center text-slate-400"></i>프로필</a>
+                                {% if user.is_president %}<a href="{% url 'president_page' %}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 transition"><i class="fa-solid fa-crown w-4 text-center text-yellow-500"></i>회장 전용</a>{% endif %}
                                 {% if can_grant_currency %}
                                 <button type="button" role="menuitem" onclick="openGrantModal()" class="w-full flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 transition text-left"><i class="fa-solid fa-hand-holding-heart w-4 text-center text-violet-500"></i>재화 지급</button>
                                 {% endif %}
@@ -493,6 +494,9 @@
                     </a>
                     {% if site_section == 'community' and request.user.is_staff %}
                     <a href="{% url 'recruit_list' %}" class="flex items-center gap-2.5 px-2 py-2.5 rounded-xl hover:bg-slate-50 transition"><i class="fa-solid fa-gear w-4 text-center text-amber-500"></i>모집 관리</a>
+                    {% endif %}
+                    {% if user.is_president %}
+                    <a href="{% url 'president_page' %}" class="flex items-center gap-2.5 px-2 py-2.5 rounded-xl hover:bg-slate-50 transition"><i class="fa-solid fa-crown w-4 text-center text-yellow-500"></i>회장 전용</a>
                     {% endif %}
                     {% if can_grant_currency %}
                     <button type="button" onclick="openGrantModal()" class="w-full flex items-center gap-2.5 px-2 py-2.5 rounded-xl hover:bg-slate-50 transition text-left"><i class="fa-solid fa-hand-holding-heart w-4 text-center text-violet-500"></i>재화 지급</button>

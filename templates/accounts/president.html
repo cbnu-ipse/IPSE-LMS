@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}회장 전용 | IPSE{% endblock title %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div>
+        <h1 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-crown text-yellow-500 mr-2"></i>회장 전용</h1>
+        <p class="text-xs text-slate-500 mt-1">게시판 신설, 부회장·임원진 임명, 회장 직책 위임을 할 수 있습니다.</p>
+    </div>
+    {% include 'snippets/messages.html' %}
+
+    {% if transfer %}
+    <section id="transfer-status" class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-amber-800">회장 위임 유예기간</h2>
+        <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+            전회장 <b>{{ transfer.outgoing.display_author|default:"(탈퇴)" }}</b> → 차회장 <b>{{ transfer.incoming.display_author|default:"(탈퇴)" }}</b><br>
+            <b>{{ transfer.ends_at|date:"Y년 n월 j일 H:i" }}</b>까지 두 사람 모두 회장 권한을 가지며, 그 뒤에는 차회장만 회장이 됩니다.
+        </p>
+        {% if can_cancel %}
+        <form method="post" action="{% url 'president_transfer_cancel' %}" class="mt-3" onsubmit="return confirm('위임을 취소할까요? 차회장의 권한이 사라지고 위임 전 부회장·임원진이 돌아옵니다.');">
+            {% csrf_token %}
+            <button type="submit" class="text-xs font-bold px-4 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50">위임 취소</button>
+        </form>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-slate-800">게시판 신설</h2>
+        <form method="post" action="{% url 'president_board_add' %}" class="flex gap-2 mt-3">
+            {% csrf_token %}
+            <input type="text" name="name" maxlength="{{ board_name_max }}" required placeholder="새 게시판 이름 (예: 스터디 게시판)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">만들기</button>
+        </form>
+        <ul id="board-list" class="mt-3 divide-y divide-slate-100">
+            {% for board in boards %}
+            <li class="flex items-center justify-between gap-3 py-2">
+                <a href="{% url 'community_home' %}?board={{ board.key }}" class="text-sm font-semibold text-slate-700 hover:text-emerald-700 truncate">{{ board.name }} <span class="text-xs font-normal text-slate-400">글 {{ board.post_count }}개</span></a>
+                {% if not board.post_count %}
+                <form method="post" action="{% url 'president_board_delete' board.pk %}" onsubmit="return confirm('이 게시판을 삭제할까요?');">{% csrf_token %}<button type="submit" class="text-xs text-slate-400 hover:text-rose-500">삭제</button></form>
+                {% endif %}
+            </li>
+            {% empty %}
+            <li class="py-2 text-xs text-slate-400">아직 만든 게시판이 없습니다.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-slate-800">부회장·임원진</h2>
+        {% if not can_appoint %}<p class="text-xs text-amber-700 mt-2">위임 유예기간에는 차회장만 임원진을 임명하거나 해제할 수 있습니다.</p>{% endif %}
+        <ul id="officer-list" class="mt-3 divide-y divide-slate-100">
+            {% for u in officers %}
+            <li class="flex items-center justify-between gap-3 py-2">
+                <span class="text-sm text-slate-700 truncate"><b class="mr-2 text-xs {% if u.is_vice_president %}text-amber-700{% else %}text-violet-700{% endif %}">{% if u.is_vice_president %}부회장{% else %}임원진{% endif %}</b>{{ u.display_author }} <span class="text-xs text-slate-400">{{ u.username }}</span></span>
+                {% if can_appoint %}
+                <form method="post" action="{% url 'president_officer_set' %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.pk }}"><input type="hidden" name="role" value=""><button type="submit" class="text-xs text-slate-400 hover:text-rose-500">해제</button></form>
+                {% endif %}
+            </li>
+            {% empty %}
+            <li class="py-2 text-xs text-slate-400">임명된 부회장·임원진이 없습니다.</li>
+            {% endfor %}
+        </ul>
+        {% if can_appoint %}
+        <form method="get" class="flex gap-2 mt-3">
+            <input type="text" name="officer_q" value="{{ officer_query }}" placeholder="임명할 회원 검색 (학번·이름·닉네임)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-slate-800 text-white">검색</button>
+        </form>
+        {% if officer_query %}
+        <ul id="officer-results" class="mt-2 divide-y divide-slate-100">
+            {% for u in officer_results %}
+            <li class="flex items-center justify-between gap-2 py-2">
+                <span class="text-sm text-slate-700 truncate">{{ u.display_author }} <span class="text-xs text-slate-400">{{ u.username }}</span></span>
+                <form method="post" action="{% url 'president_officer_set' %}" class="flex gap-1 shrink-0">
+                    {% csrf_token %}<input type="hidden" name="user_id" value="{{ u.pk }}">
+                    <button type="submit" name="role" value="vice" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50">부회장</button>
+                    <button type="submit" name="role" value="executive" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-violet-200 text-violet-700 hover:bg-violet-50">임원진</button>
+                </form>
+            </li>
+            {% empty %}<li class="py-2 text-xs text-slate-400">검색 결과가 없습니다.</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+    </section>
+
+    {% if not transfer %}
+    <section class="bg-white border border-rose-200 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-rose-700">회장 직책 위임</h2>
+        <ul class="text-xs text-slate-500 mt-2 space-y-1 list-disc pl-4 leading-relaxed">
+            <li>위임하는 즉시 차회장에게 회장 권한이 생기고, {{ transition_days }}일 동안 전회장·차회장 모두 회장입니다.</li>
+            <li>부회장·임원진은 <b>모두 바로 해제</b>되며, 유예기간에는 차회장만 새로 임명할 수 있습니다.</li>
+            <li>{{ transition_days }}일이 지나면 전회장의 회장 권한이 사라집니다. 그 전에는 전회장이 취소할 수 있습니다.</li>
+        </ul>
+        <form method="get" class="flex gap-2 mt-3">
+            <input type="text" name="successor_q" value="{{ successor_query }}" placeholder="차회장 검색 (학번·이름·닉네임)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-slate-800 text-white">검색</button>
+        </form>
+        {% if successor_query %}
+        {% if successor_results %}
+        <form method="post" action="{% url 'president_transfer_start' %}" id="transfer-form" class="mt-3 space-y-3" onsubmit="return confirm('회장직을 위임할까요? 부회장·임원진이 바로 해제됩니다.');">
+            {% csrf_token %}
+            <div class="space-y-1">
+                {% for u in successor_results %}
+                <label class="flex items-center gap-2 text-sm text-slate-700 py-1"><input type="radio" name="user_id" value="{{ u.pk }}" required> {{ u.display_author }} <span class="text-xs text-slate-400">{{ u.username }}</span></label>
+                {% endfor %}
+            </div>
+            <input type="password" name="password" required autocomplete="current-password" placeholder="내 비밀번호" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <input type="text" name="confirm" required autocomplete="off" placeholder="확인을 위해 '{{ confirm_text }}' 입력" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            <button type="submit" class="w-full text-sm font-bold py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white">회장직 위임하기</button>
+        </form>
+        {% else %}<p class="mt-2 text-xs text-slate-400">검색 결과가 없습니다.</p>{% endif %}
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

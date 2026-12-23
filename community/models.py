@@ -346,6 +346,14 @@ class CommunityPost(models.Model):
     def __str__(self):
         return self.title
 
+    def get_category_display(self):
+        """기본 게시판은 choices의 이름, 회장이 만든 게시판(b<번호>)은 그 게시판의 이름."""
+        label = dict(self._meta.get_field("category").choices).get(self.category)
+        if label:
+            return label
+        board = CommunityBoard.find(self.category)
+        return board.name if board else self.category
+
     @property
     def display_author(self):
         if self.category == 'academic':
@@ -736,3 +744,39 @@ class OfficerAttachment(models.Model):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+class CommunityBoard(models.Model):
+    """회장이 회장 전용 페이지에서 만든 게시판. 글은 CommunityPost에 category="b<pk>"로 저장한다."""
+
+    BUILTIN_WRITABLE = ["free", "feedback", "ai", "algorithm", "hackathon"]
+    NAME_MAX = 20
+
+    name = models.CharField(max_length=NAME_MAX, unique=True, verbose_name="게시판 이름")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                                   related_name="created_boards", verbose_name="만든 사람")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        verbose_name = "게시판"
+        verbose_name_plural = "게시판 목록"
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def key(self):
+        return f"b{self.pk}"
+
+    @classmethod
+    def find(cls, key):
+        key = key or ""
+        if not (key.startswith("b") and key[1:].isdecimal()):
+            return None
+        return cls.objects.filter(pk=int(key[1:])).first()
+
+    @classmethod
+    def writable_categories(cls):
+        return cls.BUILTIN_WRITABLE + [board.key for board in cls.objects.all()]
+

@@ -5,7 +5,7 @@ from .models import (
     Poll, PollChoice, PollVote, PollComment,
     Survey, SurveyQuestion, SurveyQuestionChoice, SurveyResponse, SurveyAnswer, SurveyComment,
     RecruitmentForm, RecruitmentApplication,
-    CommunityPost, CommunityComment, GatheringEvent, GatheringComment, CommunityPostLike
+    CommunityPost, CommunityComment, GatheringEvent, GatheringComment, CommunityPostLike, CommunityBoard
 )
 
 
@@ -236,6 +236,11 @@ class CommunityPostAdmin(admin.ModelAdmin):
     list_display = ('title', 'author', 'views', 'created_at', 'updated_at')
     list_filter = ('created_at', 'author')
     search_fields = ('title', 'content', 'author__username', 'author__first_name')
+
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == 'category':   # 회장이 만든 게시판도 고를 수 있게 (없으면 저장할 때 다른 게시판으로 옮겨진다)
+            kwargs['choices'] = list(db_field.choices) + [(b.key, b.name) for b in CommunityBoard.objects.all()]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
 
 
 @admin.register(CommunityComment)

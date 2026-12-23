@@ -1,7 +1,7 @@
 from django.urls import path
 from django.urls import reverse_lazy
 from django.contrib.auth import views as auth_views
-from . import friends, membership, views
+from . import friends, membership, presidency, views
 
 urlpatterns = [
     path(
@@ -88,6 +88,12 @@ urlpatterns = [
     path('graduation-requests/', membership.graduation_requests, name='graduation_requests'),
     path('graduation-requests/<int:request_id>/', membership.graduation_review, name='graduation_review'),
     path('withdraw/', membership.withdraw, name='withdraw'),
+    path('president/', presidency.president_page, name='president_page'),
+    path('president/boards/add/', presidency.board_add, name='president_board_add'),
+    path('president/boards/<int:board_id>/delete/', presidency.board_delete, name='president_board_delete'),
+    path('president/officers/', presidency.officer_set, name='president_officer_set'),
+    path('president/transfer/', presidency.transfer_start, name='president_transfer_start'),
+    path('president/transfer/cancel/', presidency.transfer_cancel, name='president_transfer_cancel'),
     path('friends/', friends.friends_api, name='friends_api'),
     path('friends/request/', friends.friend_request_api, name='friend_request_api'),
     path('friends/respond/', friends.friend_respond_api, name='friend_respond_api'),
