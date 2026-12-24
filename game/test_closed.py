@@ -1,8 +1,10 @@
 import importlib
 
+from channels.db import database_sync_to_async
 from channels.testing import WebsocketCommunicator
 from django.apps import apps as global_apps
-from django.test import TestCase, TransactionTestCase
+from django.core.cache import cache
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import LeafTransaction, User
@@ -84,3 +86,64 @@ class ChipConversionMigrationTests(TestCase):
     def test_no_chips_is_noop(self):
         migration.convert(global_apps, None)
         self.assertFalse(LeafTransaction.objects.exists())
+
+
+@override_settings(PLAYGROUND_SECRET_CODE="open-sesame")
+class UnlockTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.boss = User.objects.create_user("boss", password="pw", is_president=True)
+        self.member = User.objects.create_user("m", password="pw", is_student=True)
+        self.client.force_login(self.boss)
+
+    def unlock(self, code="open-sesame"):
+        return self.client.post(reverse("playground_unlock"), {"code": code})
+
+    def test_right_code_opens_games_and_lock_closes_them(self):
+        self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
+        self.unlock()
+        for name in ("poker", "gostop", "yacht", "highlow", "slot_machine"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+        body = self.client.get(reverse("game_lobby")).content.decode()
+        self.assertIn(f'href="{reverse("poker")}"', body)
+        self.client.post(reverse("playground_lock"))
+        self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
+
+    def test_wrong_code_and_too_many_tries(self):
+        for _ in range(5):
+            self.unlock("nope")
+        self.unlock()
+        self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
+
+    def test_member_cannot_unlock_even_with_the_code(self):
+        self.client.force_login(self.member)
+        self.assertEqual(self.unlock().status_code, 404)
+        self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
+        self.assertNotIn("unlock-form", self.client.get(reverse("game_lobby")).content.decode())
+
+    def test_changing_the_code_or_losing_the_role_closes_again(self):
+        self.unlock()
+        with self.settings(PLAYGROUND_SECRET_CODE="new-code"):
+            self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
+        User.objects.filter(pk=self.boss.pk).update(is_president=False)
+        self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
+
+    @override_settings(PLAYGROUND_SECRET_CODE="")
+    def test_disabled_without_a_code(self):
+        self.assertEqual(self.unlock("").status_code, 404)
+
+
+@override_settings(PLAYGROUND_SECRET_CODE="open-sesame")
+class UnlockedSocketTests(TransactionTestCase):
+    def setUp(self):
+        cache.clear()   # failed-attempt counters are keyed by user pk and would carry over
+
+    async def test_unlocked_session_reaches_the_game_socket(self):
+        boss = await database_sync_to_async(User.objects.create_user)("boss", password="pw", is_president=True)
+        await database_sync_to_async(self.client.force_login)(boss)
+        await database_sync_to_async(self.client.post)(reverse("playground_unlock"), {"code": "open-sesame"})
+        cookie = f"sessionid={self.client.cookies['sessionid'].value}".encode()
+        comm = WebsocketCommunicator(application, "/ws/poker/", headers=[(b"cookie", cookie), (b"origin", b"http://testserver")])
+        connected, _ = await comm.connect()
+        self.assertTrue(connected)
+        await comm.disconnect()

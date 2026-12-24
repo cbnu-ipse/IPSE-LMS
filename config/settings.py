@@ -338,6 +338,9 @@ BACKGROUND_AI_CONCURRENCY = config("BACKGROUND_AI_CONCURRENCY", default=4, cast=
 EXTRACT_CONCURRENCY = config("EXTRACT_CONCURRENCY", default=2, cast=int)
 MAX_PROCESSING_PER_USER = config("MAX_PROCESSING_PER_USER", default=5, cast=int)
 # 한 번에 지급할 수 있는 재화 상한 (오입력 방지, 지급 권한자·관리자 모두 적용)
+# 운영 중단 게임(놀이터 III)을 관리자·회장이 점검용으로 여는 코드. 비어 있으면 열 수 없다 (game/closed.py)
+PLAYGROUND_SECRET_CODE = config("PLAYGROUND_SECRET_CODE", default="")
+
 CURRENCY_GRANT_MAX = {
     "leaf": config("CURRENCY_GRANT_MAX_LEAF", default=1000, cast=int),
     "credit": config("CURRENCY_GRANT_MAX_CREDIT", default=500, cast=int),

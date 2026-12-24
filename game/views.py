@@ -7,6 +7,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.db import transaction
+from . import closed
 from .models import (
     SlotPlayLog, LobbyChatMessage, AppleGameScore, GameSeason, MemoryMatchScore, NumberSpeedScore, PatternRecallScore,
     HighLowSession, HighLowPlayLog, HIGHLOW_MIN_BET, HIGHLOW_MAX_BET, HIGHLOW_RTP,
@@ -545,6 +546,8 @@ def lobby_view(request):
     return render(request, "game/lobby.html", {
         "title": "IPSE 놀이터",
         "chat_messages": chat_messages,
+        "can_unlock": closed.can_unlock(request.user),
+        "playground_unlocked": closed.is_unlocked(request.user, request.session),
     })
 
 

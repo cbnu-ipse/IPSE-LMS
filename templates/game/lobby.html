@@ -254,9 +254,24 @@
                         칩·낙엽을 걸거나 우연으로 재화를 주는 게임은 게임산업법상 사행성 모사(청소년이용불가) 소지가 있어 운영을 중단했습니다.
                         보유하던 칩은 모두 낙엽으로 환전되었어요 (1,000칩 = 1낙엽, 남은 칩은 올림).
                     </div>
+                    {% if can_unlock %}
+                    {% include 'snippets/messages.html' %}
+                    {% if playground_unlocked %}
+                    <form method="post" action="{% url 'playground_lock' %}" class="mb-5 flex items-center justify-between gap-3 text-xs">
+                        {% csrf_token %}<span class="font-bold text-amber-700"><i class="fa-solid fa-lock-open mr-1"></i>점검용으로 열려 있어요 (내 계정만). 실제 낙엽·칩이 오갑니다.</span>
+                        <button type="submit" class="font-bold px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600">다시 잠그기</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'playground_unlock' %}" id="unlock-form" class="mb-5 flex gap-2">
+                        {% csrf_token %}
+                        <input type="password" name="code" required autocomplete="off" placeholder="관리·테스트용 비밀 코드" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                        <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-slate-800 text-white">열기</button>
+                    </form>
+                    {% endif %}
+                    {% endif %}
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                     <!-- 학점 캡슐 슬롯머신 -->
-                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                    {% if playground_unlocked %}<a href="{% url 'slot_machine' %}" class="game-card">{% else %}<div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">{% endif %}
                         <!-- 썸네일 -->
                         <div class="game-thumbnail slot">
                             <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
@@ -266,7 +281,7 @@
                                 <i class="fa-solid fa-dice text-4xl drop-shadow-md" style="animation: bounce 2s infinite;"></i>
                                 <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-amber-200">IPSE SLOT</div>
                             </div>
-                            <span class="game-badge closed">CLOSED</span>
+                            <span class="game-badge closed">{% if playground_unlocked %}TEST{% else %}CLOSED{% endif %}</span>
                         </div>
                         <!-- 콘텐츠 정보 -->
                         <div class="p-4 flex-grow flex flex-col justify-between">
@@ -282,9 +297,9 @@
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    {% if playground_unlocked %}</a>{% else %}</div>{% endif %}
                     <!-- 6. 포커 -->
-                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                    {% if playground_unlocked %}<a href="{% url 'poker' %}" class="game-card">{% else %}<div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">{% endif %}
                         <div class="game-thumbnail poker">
                             <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
                             <div class="thumbnail-decor"></div>
@@ -292,7 +307,7 @@
                                 <i class="fa-solid fa-heart text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
                                 <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-rose-200">TEXAS HOLD'EM</div>
                             </div>
-                            <span class="game-badge closed">CLOSED</span>
+                            <span class="game-badge closed">{% if playground_unlocked %}TEST{% else %}CLOSED{% endif %}</span>
                         </div>
                         <div class="p-4 flex-grow flex flex-col justify-between">
                             <div>
@@ -307,9 +322,9 @@
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    {% if playground_unlocked %}</a>{% else %}</div>{% endif %}
                     <!-- 7. 하이로우 -->
-                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                    {% if playground_unlocked %}<a href="{% url 'highlow' %}" class="game-card">{% else %}<div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">{% endif %}
                         <div class="game-thumbnail highlow">
                             <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
                             <div class="thumbnail-decor"></div>
@@ -317,7 +332,7 @@
                                 <i class="fa-solid fa-layer-group text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
                                 <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-cyan-200">HI-LO</div>
                             </div>
-                            <span class="game-badge closed">CLOSED</span>
+                            <span class="game-badge closed">{% if playground_unlocked %}TEST{% else %}CLOSED{% endif %}</span>
                         </div>
                         <div class="p-4 flex-grow flex flex-col justify-between">
                             <div>
@@ -332,9 +347,9 @@
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    {% if playground_unlocked %}</a>{% else %}</div>{% endif %}
                     <!-- 8. 고스톱 -->
-                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                    {% if playground_unlocked %}<a href="{% url 'gostop' %}" class="game-card">{% else %}<div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">{% endif %}
                         <div class="game-thumbnail gostop">
                             <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
                             <div class="thumbnail-decor"></div>
@@ -342,7 +357,7 @@
                                 <i class="fa-solid fa-clone text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
                                 <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-red-200">GO-STOP</div>
                             </div>
-                            <span class="game-badge closed">CLOSED</span>
+                            <span class="game-badge closed">{% if playground_unlocked %}TEST{% else %}CLOSED{% endif %}</span>
                         </div>
                         <div class="p-4 flex-grow flex flex-col justify-between">
                             <div>
@@ -357,9 +372,9 @@
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    {% if playground_unlocked %}</a>{% else %}</div>{% endif %}
                     <!-- 9. 요트 다이스 -->
-                    <div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">
+                    {% if playground_unlocked %}<a href="{% url 'yacht' %}" class="game-card">{% else %}<div class="game-card game-card--closed" aria-disabled="true" title="운영 중단된 게임입니다">{% endif %}
                         <div class="game-thumbnail yacht">
                             <div style="position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px;"></div>
                             <div class="thumbnail-decor"></div>
@@ -367,7 +382,7 @@
                                 <i class="fa-solid fa-dice text-4xl drop-shadow-md" style="animation: bounce 2s infinite 1s;"></i>
                                 <div class="text-[10px] font-bold tracking-widest uppercase mt-2 text-sky-200">YACHT</div>
                             </div>
-                            <span class="game-badge closed">CLOSED</span>
+                            <span class="game-badge closed">{% if playground_unlocked %}TEST{% else %}CLOSED{% endif %}</span>
                         </div>
                         <div class="p-4 flex-grow flex flex-col justify-between">
                             <div>
@@ -382,7 +397,7 @@
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    {% if playground_unlocked %}</a>{% else %}</div>{% endif %}
                     </div>
                 </div>
 
