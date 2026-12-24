@@ -1,10 +1,12 @@
 from django.urls import path
 from django.conf import settings
 from . import views
-from .closed import closed_game
+from .closed import closed_game, lock, unlock
 
 urlpatterns = [
     path("", views.lobby_view, name="game_lobby"),
+    path("closed/unlock/", unlock, name="playground_unlock"),
+    path("closed/lock/", lock, name="playground_lock"),
     path("slot-machine/", closed_game(views.slot_machine_view), name="slot_machine"),
     path("slot/status/", closed_game(views.slot_status), name="slot_status"),
     path("slot/spin/", closed_game(views.slot_spin), name="slot_spin"),
