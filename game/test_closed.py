@@ -115,18 +115,20 @@ class UnlockTests(TestCase):
         self.unlock()
         self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
 
-    def test_member_cannot_unlock_even_with_the_code(self):
+    def test_any_member_with_the_code_can_unlock_and_no_input_is_shown(self):
         self.client.force_login(self.member)
-        self.assertEqual(self.unlock().status_code, 404)
-        self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
-        self.assertNotIn("unlock-form", self.client.get(reverse("game_lobby")).content.decode())
+        body = self.client.get(reverse("game_lobby")).content.decode()
+        self.assertNotIn('type="password"', body)
+        self.assertIn('<input type="hidden" name="code">', body)
+        self.unlock()
+        self.assertEqual(self.client.get(reverse("poker")).status_code, 200)
 
-    def test_changing_the_code_or_losing_the_role_closes_again(self):
+    def test_changing_the_code_or_deactivation_closes_again(self):
         self.unlock()
         with self.settings(PLAYGROUND_SECRET_CODE="new-code"):
             self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
-        User.objects.filter(pk=self.boss.pk).update(is_president=False)
-        self.assertEqual(self.client.get(reverse("poker")).status_code, 403)
+        User.objects.filter(pk=self.boss.pk).update(is_active=False)
+        self.assertIn(self.client.get(reverse("poker")).status_code, (302, 403))
 
     @override_settings(PLAYGROUND_SECRET_CODE="")
     def test_disabled_without_a_code(self):

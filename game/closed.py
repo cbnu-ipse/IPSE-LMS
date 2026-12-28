@@ -2,8 +2,9 @@
 under the Game Industry Promotion Act). Their pages, APIs and sockets refuse every request; the lobby
 shows them greyed out in tab III. Chips were converted to leaves by migration 0025_close_gambling_games.
 
-For management and testing, an admin or the president can open them for their own session by entering
-PLAYGROUND_SECRET_CODE (env var; unlocking is disabled when it is empty). Everyone else stays blocked."""
+For management and testing, a logged-in user who knows PLAYGROUND_SECRET_CODE (env var; unlocking is
+disabled when it is empty) can open them for their own session. The lobby shows no input for it:
+tapping the tab III notice title five times opens a prompt."""
 import hashlib
 import time
 from functools import wraps
@@ -27,8 +28,7 @@ FAILURE_WINDOW = 10 * 60
 
 
 def can_unlock(user):
-    return bool(settings.PLAYGROUND_SECRET_CODE and user and user.is_authenticated and user.is_active
-                and (user.is_superuser or user.is_staff or user.is_president))
+    return bool(settings.PLAYGROUND_SECRET_CODE and user and user.is_authenticated and user.is_active)
 
 
 def _digest():
