@@ -250,7 +250,7 @@
                 </div>
                 <div id="catalog-container-3" data-gen-pane="3" style="display:none">
                     <div class="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed">
-                        <p class="font-bold text-slate-700 mb-1"><i class="fa-solid fa-lock mr-1"></i>운영 중단된 게임</p>
+                        <p class="font-bold text-slate-700 mb-1 select-none" id="closed-title"><i class="fa-solid fa-lock mr-1"></i>운영 중단된 게임</p>
                         칩·낙엽을 걸거나 우연으로 재화를 주는 게임은 게임산업법상 사행성 모사(청소년이용불가) 소지가 있어 운영을 중단했습니다.
                         보유하던 칩은 모두 낙엽으로 환전되었어요 (1,000칩 = 1낙엽, 남은 칩은 올림).
                     </div>
@@ -262,11 +262,26 @@
                         <button type="submit" class="font-bold px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600">다시 잠그기</button>
                     </form>
                     {% else %}
-                    <form method="post" action="{% url 'playground_unlock' %}" id="unlock-form" class="mb-5 flex gap-2">
-                        {% csrf_token %}
-                        <input type="password" name="code" required autocomplete="off" placeholder="관리·테스트용 비밀 코드" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm">
-                        <button type="submit" class="text-xs font-bold px-4 rounded-xl bg-slate-800 text-white">열기</button>
+                    <form method="post" action="{% url 'playground_unlock' %}" id="unlock-form" hidden>
+                        {% csrf_token %}<input type="hidden" name="code">
                     </form>
+                    <script>
+                        (() => {
+                            // no visible input: five quick taps on the notice title ask for the code
+                            let taps = 0, last = 0;
+                            document.getElementById('closed-title').addEventListener('click', () => {
+                                taps = Date.now() - last < 1000 ? taps + 1 : 1;
+                                last = Date.now();
+                                if (taps < 5) return;
+                                taps = 0;
+                                const code = window.prompt('코드를 입력하세요');
+                                if (!code) return;
+                                const form = document.getElementById('unlock-form');
+                                form.elements.code.value = code;
+                                form.submit();
+                            });
+                        })();
+                    </script>
                     {% endif %}
                     {% endif %}
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
